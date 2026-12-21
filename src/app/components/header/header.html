@@ -1,1 +1,14 @@
-<p>header works!</p>
+<!-- Filtre des idées par catégorie -->
+<select aria-label="Filtrer par catégorie" [disabled]="chargement()">
+  <option value="">{{ chargement() ? 'Chargement...' : 'Toutes les catégories' }}</option>
+
+  @for (categorie of categories(); track categorie.id) {
+    <option [value]="categorie.id">{{ categorie.nom }}</option>
+  }
+</select>
+
+@if (erreurCategories()) {
+  <p role="alert" class="text-sm text-red-600">
+    {{ erreurCategories() }}
+  </p>
+}
