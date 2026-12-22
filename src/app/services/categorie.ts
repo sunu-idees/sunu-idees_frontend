@@ -1,5 +1,5 @@
 import { HttpClient } from '@angular/common/http';
-import { inject, Service } from '@angular/core';
+import { inject, Service, signal } from '@angular/core';
 import { environment } from '../../environments/environment';
 import { Categorie } from '../models/categorie.model';
 import { Observable } from 'rxjs';
@@ -11,6 +11,9 @@ export class CategorieService {
 
     // Adresse de l'API permettant de récupérer les catégories.
     private readonly apiUrl = `${environment.apiUrl}/categories/`;
+
+    // Catégorie sélectionnée dans le Header pour filtrer les idées.
+    readonly categorieSelectionnee = signal<number | null>(null);
 
     // Récupère toutes les catégories actives depuis le backend.
     getCategories(): Observable<Categorie[]> {

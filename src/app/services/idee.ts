@@ -1,4 +1,35 @@
-import { Service } from '@angular/core';
+import { Service, inject } from '@angular/core';
+import { HttpClient, HttpParams } from '@angular/common/http';
+import { Observable } from 'rxjs';
+import { environment } from '../../environments/environment';
+import { PaginationIdees } from '../models/idee.model';
+
 
 @Service()
-export class Idee {}
+export class IdeeService {
+    private readonly http = inject(HttpClient);
+
+    // Adresse de l'API de gestion des idées.
+    private readonly apiUrl = `${environment.apiUrl}/idees/`;
+
+    /** Récupère les idées paginées selon les filtres sélectionnés. */
+    getIdees(
+        page: number = 1, 
+        categorieId: number | null = null, 
+        archivee: boolean = false
+    ): Observable<PaginationIdees> {
+
+        // Définir les paramètres de pagination et d'archivage.
+        let params = new HttpParams()
+            .set('page', page)
+            .set('archivee', archivee);
+
+        // Ajouter le filtre uniquement si une catégorie est sélectionnée.
+        if (categorieId !== null) {
+            params = params.set('categorie', categorieId);
+        }
+
+        return this.http.get<PaginationIdees>(this.apiUrl, { params });
+    }
+
+}

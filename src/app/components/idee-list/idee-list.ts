@@ -1,8 +1,96 @@
-import { Component } from '@angular/core';
+import { Component, inject, signal, computed, effect, linkedSignal } from '@angular/core';
+import { IdeeService } from '../../services/idee';
+import { Idee } from '../../models/idee.model';
+import { IdeeCard } from '../idee-card/idee-card';
+import { RouterLink } from '@angular/router';
+import { CategorieService } from '../../services/categorie';
+import { Subscription } from 'rxjs';
+
 
 @Component({
-  imports: [],
+  imports: [IdeeCard, RouterLink],
   selector: 'app-idee-list',
   templateUrl: './idee-list.html',
 })
-export class IdeeList {}
+export class IdeeList {
+  private readonly ideeService = inject(IdeeService);
+  private readonly categorieService = inject(CategorieService);
+
+  // Liste des idées de la page actuelle.
+  protected readonly idees = signal<Idee[]>([]);
+
+  // Nombre total d'idées correspondant aux filtres.
+  protected readonly totalIdees = signal(0);
+
+  // Revenir à la première page lors d'un changement de catégorie.
+  protected readonly pageActuelle = linkedSignal({
+    source: this.categorieService.categorieSelectionnee,
+    computation: () => 1
+  });
+
+  // Nombre d'idées par page défini dans le backend Django.
+  protected readonly taillePage = 4;
+
+  // Calcul automatique du nombre total de pages.
+  protected readonly nombrePages = computed(() =>
+    Math.ceil(this.totalIdees() / this.taillePage)
+  );
+
+  // Génère les numéros de page à afficher.
+  protected readonly pages = computed(() =>
+    Array.from({ length: this.nombrePages() }, (_, index) => index + 1)
+  );
+
+  // Gestion du chargement et des erreurs.
+  protected readonly chargement = signal(false);
+  protected readonly erreur = signal('');
+
+  constructor() {
+      // Recharger les idées lorsque la page ou la catégorie change.
+      effect((onCleanup) => {
+        const abonnement = this.chargerIdees();
+
+        // Annuler la requête précédente si nécessaire.
+        onCleanup(() => abonnement.unsubscribe());
+      });
+  }
+
+  /** Récupère les idées de la page sélectionnée. */
+  protected chargerIdees(): Subscription {
+    this.chargement.set(true);
+    this.erreur.set('');
+
+    return this.ideeService.getIdees(
+    this.pageActuelle(),
+    this.categorieService.categorieSelectionnee()
+  ).subscribe({
+      next: (donnees) => {
+        this.idees.set(donnees.results);
+        this.totalIdees.set(donnees.count);
+        this.chargement.set(false);
+      },
+      error: (erreur) => {
+        console.error('Erreur de chargement des idées', erreur);
+        this.erreur.set('Impossible de charger les idées.');
+        this.chargement.set(false);
+      }
+    });
+  }
+
+  /** Charge les idées correspondant à la page demandée. */
+  protected changerPage(page: number): void {
+    // Empêcher une navigation invalide ou inutile.
+    if (
+      page < 1 ||
+      page > this.nombrePages() ||
+      page === this.pageActuelle() ||
+      this.chargement()
+    ) {
+      return;
+    }
+
+    this.pageActuelle.set(page);
+
+  }
+
+}

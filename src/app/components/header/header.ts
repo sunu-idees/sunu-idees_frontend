@@ -33,4 +33,11 @@ export class Header implements OnInit {
       }
     });
   }
+
+  /** Met à jour la catégorie sélectionnée pour filtrer les idées. */
+  protected changerCategorie(valeur: string): void {
+    const categorieId = valeur === '' ? null : Number(valeur);
+
+    this.categorieService.categorieSelectionnee.set(categorieId);
+  }
 }
