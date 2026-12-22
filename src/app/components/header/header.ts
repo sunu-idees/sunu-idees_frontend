@@ -1,14 +1,22 @@
 import { Component, inject, signal, OnInit } from '@angular/core';
+import { Router, RouterLink, isActive } from '@angular/router';
 import { CategorieService } from '../../services/categorie';
 import { Categorie } from '../../models/categorie.model';
 
 @Component({
-  imports: [],
+  imports: [RouterLink],
   selector: 'app-header',
   templateUrl: './header.html',
 })
 export class Header implements OnInit {
   private readonly categorieService = inject(CategorieService);
+
+  private readonly router = inject(Router);
+
+  // Vérifie si l'utilisateur se trouve sur le mur des idées.
+  protected readonly surLeMur = isActive('/', this.router, {
+    paths: 'exact'
+  });
 
   // Liste réactive des catégories récupérées depuis le backend.
   protected readonly categories = signal<Categorie[]>([]);
