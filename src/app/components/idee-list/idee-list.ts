@@ -5,6 +5,7 @@ import { IdeeCard } from '../idee-card/idee-card';
 import { RouterLink } from '@angular/router';
 import { CategorieService } from '../../services/categorie';
 import { Subscription } from 'rxjs';
+import { obtenirCouleurCategorie } from '../../utils/couleur-categorie';
 
 
 @Component({
@@ -18,6 +19,14 @@ export class IdeeList {
 
   // Liste des idées de la page actuelle.
   protected readonly idees = signal<Idee[]>([]);
+
+  // Idée actuellement affichée dans la modale.
+  protected readonly ideeSelectionnee = signal<Idee | null>(null);
+
+  // Détermine la couleur de la catégorie dans la modale.
+  protected readonly couleurCategorie = computed(() =>
+    obtenirCouleurCategorie(this.ideeSelectionnee()?.categorie.nom ?? '')
+  );
 
   // Nombre total d'idées correspondant aux filtres.
   protected readonly totalIdees = signal(0);
@@ -79,18 +88,24 @@ export class IdeeList {
 
   /** Charge les idées correspondant à la page demandée. */
   protected changerPage(page: number): void {
-    // Empêcher une navigation invalide ou inutile.
-    if (
-      page < 1 ||
-      page > this.nombrePages() ||
-      page === this.pageActuelle() ||
-      this.chargement()
-    ) {
-      return;
+      // Empêcher une navigation invalide ou inutile.
+      if (
+        page < 1 ||
+        page > this.nombrePages() ||
+        page === this.pageActuelle() ||
+        this.chargement()
+      ) {
+        return;
+      }
+
+      this.pageActuelle.set(page);
+
     }
 
-    this.pageActuelle.set(page);
-
+    /** Affiche le contenu intégral de l'idée sélectionnée. */
+    protected ouvrirModale(idee: Idee, modale: HTMLDialogElement): void {
+    this.ideeSelectionnee.set(idee);
+    modale.showModal();
   }
 
 }

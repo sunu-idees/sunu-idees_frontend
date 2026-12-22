@@ -74,7 +74,7 @@
       @else {
         <div class="grid grid-cols-1 gap-5 md:grid-cols-2">
           @for (publication of idees(); track publication.id) {
-            <app-idee-card [idee]="publication" />
+            <app-idee-card [idee]="publication" (consulter)="ouvrirModale($event, modaleIdee)" />
           } @empty {
             <p class="col-span-full py-10 text-center text-slate-500">
               Aucune idée disponible pour le moment.
@@ -84,89 +84,144 @@
       }
 
       <!-- Pagination du mur des idées -->
-        @if (nombrePages() > 1) {
+      @if (nombrePages() > 1) {
         <nav
-            aria-label="Pagination des idées"
-            class="mt-8 flex flex-wrap items-center justify-center gap-3"
-            >
-
-            <!-- Page précédente -->
-            <button
+          aria-label="Pagination des idées"
+          class="mt-8 flex flex-wrap items-center justify-center gap-3"
+        >
+          <!-- Page précédente -->
+          <button
             type="button"
             aria-label="Page précédente"
             (click)="changerPage(pageActuelle() - 1)"
             [disabled]="pageActuelle() === 1 || chargement()"
-            class="flex size-10 cursor-pointer items-center justify-center
-                    rounded-lg border border-slate-200 bg-white
-                    text-slate-900 shadow-sm transition-colors
-                    hover:bg-blue-50 disabled:cursor-not-allowed
-                    disabled:opacity-40"
-            >
+            class="flex size-10 cursor-pointer items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-900 shadow-sm transition-colors hover:bg-blue-50 disabled:cursor-not-allowed disabled:opacity-40"
+          >
             <svg
-                xmlns="http://www.w3.org/2000/svg"
-                width="20"
-                height="20"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2.5"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                aria-hidden="true"
+              xmlns="http://www.w3.org/2000/svg"
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
             >
-                <path d="m15 18-6-6 6-6" />
+              <path d="m15 18-6-6 6-6" />
             </svg>
-            </button>
+          </button>
 
-            <!-- Numéros de page -->
-            @for (page of pages(); track page) {
+          <!-- Numéros de page -->
+          @for (page of pages(); track page) {
             <button
-                type="button"
-                (click)="changerPage(page)"
-                [disabled]="chargement()"
-                [attr.aria-current]="page === pageActuelle() ? 'page' : null"
-                [attr.aria-label]="'Page ' + page"
-                class="flex size-10 cursor-pointer items-center justify-center
-                    rounded-lg border text-base font-semibold
-                    shadow-sm transition-colors disabled:cursor-wait"
-                [class]="page === pageActuelle()
-                ? 'border-blue-600 bg-blue-600 text-white'
-                : 'border-slate-200 bg-white text-slate-800 hover:bg-blue-50'"
+              type="button"
+              (click)="changerPage(page)"
+              [disabled]="chargement()"
+              [attr.aria-current]="page === pageActuelle() ? 'page' : null"
+              [attr.aria-label]="'Page ' + page"
+              class="flex size-10 cursor-pointer items-center justify-center rounded-lg border text-base font-semibold shadow-sm transition-colors disabled:cursor-wait"
+              [class]="
+                page === pageActuelle()
+                  ? 'border-blue-600 bg-blue-600 text-white'
+                  : 'border-slate-200 bg-white text-slate-800 hover:bg-blue-50'
+              "
             >
-                {{ page }}
+              {{ page }}
             </button>
-            }
+          }
 
-            <!-- Page suivante -->
-            <button
+          <!-- Page suivante -->
+          <button
             type="button"
             aria-label="Page suivante"
             (click)="changerPage(pageActuelle() + 1)"
             [disabled]="pageActuelle() === nombrePages() || chargement()"
-            class="flex size-10 cursor-pointer items-center justify-center
-                    rounded-lg border border-slate-200 bg-white
-                    text-slate-900 shadow-sm transition-colors
-                    hover:bg-blue-50 disabled:cursor-not-allowed
-                    disabled:opacity-40"
-            >
+            class="flex size-10 cursor-pointer items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-900 shadow-sm transition-colors hover:bg-blue-50 disabled:cursor-not-allowed disabled:opacity-40"
+          >
             <svg
-                xmlns="http://www.w3.org/2000/svg"
-                width="20"
-                height="20"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2.5"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                aria-hidden="true"
+              xmlns="http://www.w3.org/2000/svg"
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
             >
-                <path d="m9 18 6-6-6-6" />
+              <path d="m9 18 6-6-6-6" />
             </svg>
-            </button>
-
+          </button>
         </nav>
-        }
+      }
     </section>
   </div>
 </main>
+
+<!-- Modale de consultation d'une idée -->
+<dialog
+  #modaleIdee
+  aria-label="Détail de l'idée"
+  (close)="ideeSelectionnee.set(null)"
+  class="m-auto max-h-[85dvh] w-11/12 max-w-lg overflow-y-auto rounded-2xl bg-white p-6 shadow-xl backdrop:bg-black/40 backdrop:backdrop-blur-sm sm:p-8"
+>
+  <!-- Bouton de fermeture -->
+  <button
+    type="button"
+    aria-label="Fermer la fenêtre"
+    (click)="modaleIdee.close()"
+    class="absolute top-5 right-5 flex size-9 cursor-pointer items-center justify-center rounded-full bg-slate-100 text-slate-500 transition-colors hover:bg-slate-200"
+  >
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      width="20"
+      height="20"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="round"
+    >
+      <path d="M18 6 6 18" />
+      <path d="M6 6l12 12" />
+    </svg>
+  </button>
+
+  @if (ideeSelectionnee(); as idee) {
+    <!-- Catégorie -->
+    <div class="mb-5 pr-10">
+      <span
+        class="inline-block rounded-full px-2.5 py-0.5 text-[11px] leading-4 font-semibold uppercase"
+        [class]="couleurCategorie()"
+      >
+        {{ idee.categorie.nom }}
+      </span>
+    </div>
+
+    <!-- Titre complet -->
+    <h2 class="mb-4 text-xl font-bold text-slate-950 wrap-anywhere">
+      {{ idee.titre }}
+    </h2>
+
+    <!-- Description complète -->
+    <p class="leading-7 text-slate-700 whitespace-pre-line wrap-anywhere">
+      {{ idee.description }}
+    </p>
+
+    <!-- Pied de la modale -->
+    <div class="mt-8 flex items-center justify-between border-t border-slate-100 pt-5">
+      <span class="font-semibold text-blue-600"> {{ idee.nombre_likes }} J'aime </span>
+
+      <button
+        type="button"
+        (click)="modaleIdee.close()"
+        class="cursor-pointer rounded-xl bg-linear-to-r from-blue-500 to-indigo-600 px-6 py-2.5 text-sm font-semibold text-white transition-opacity hover:opacity-90"
+      >
+        Fermer
+      </button>
+    </div>
+  }
+</dialog>

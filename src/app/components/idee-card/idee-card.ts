@@ -1,5 +1,6 @@
-import { Component, input, computed } from '@angular/core';
+import { Component, input, computed, output } from '@angular/core';
 import { Idee } from '../../models/idee.model';
+import { obtenirCouleurCategorie } from '../../utils/couleur-categorie';
 
 @Component({
   imports: [],
@@ -10,25 +11,13 @@ export class IdeeCard {
   // Idée transmise par le composant parent.
   readonly idee = input.required<Idee>();
 
-  // Détermine la couleur du badge selon la catégorie de l'idée.
-  protected readonly couleurCategorie = computed(() => {
-    switch (this.idee().categorie.nom) {
-      case 'Événement':
-        return 'bg-pink-100 text-pink-700';
+  // Transmet au parent l'idée sélectionnée par l'utilisateur.
+  readonly consulter = output<Idee>();
 
-      case 'Amélioration technique':
-        return 'bg-purple-100 text-purple-800';
-
-      case 'Pédagogie':
-        return 'bg-blue-100 text-blue-700';
-
-      case 'Vie de campus':
-        return 'bg-green-100 text-green-700';
-
-      default:
-        return 'bg-slate-100 text-slate-700';
-    }
-  });
+  // Détermine la couleur du badge de la catégorie.
+  protected readonly couleurCategorie = computed(() =>
+    obtenirCouleurCategorie(this.idee().categorie.nom)
+  );
 
   // Calcule le temps écoulé depuis la publication de l'idée.
   protected readonly anciennete = computed(() => {
