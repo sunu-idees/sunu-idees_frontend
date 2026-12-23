@@ -23,11 +23,21 @@ export class IdeeCard {
   // Informe le parent que l'utilisateur souhaite modifier son like.
   readonly likeDemande = output<Idee>();
 
+  // Transmet au parent l'idée que l'auteur souhaite modifier.
+  readonly modificationDemandee = output<Idee>();
+
   // Autorise les likes uniquement sur les idées actives.
   protected readonly peutLiker = computed(() => {
     return this.connecte()
       && !this.idee().archivee
       && !this.likeEnCours();
+  });
+
+  // Autorise uniquement l'auteur à modifier son idée active.
+  protected readonly peutModifier = computed(() => {
+    return this.connecte()
+      && this.idee().est_auteur
+      && !this.idee().archivee;
   });
 
   // Détermine la couleur du badge de la catégorie.

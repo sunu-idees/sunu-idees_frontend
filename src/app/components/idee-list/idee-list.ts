@@ -1,4 +1,4 @@
-import { Component, inject, signal, computed, effect, linkedSignal } from '@angular/core';
+import { Component, inject, signal, computed, effect, linkedSignal, viewChild } from '@angular/core';
 import { IdeeService } from '../../services/idee';
 import { Idee } from '../../models/idee.model';
 import { IdeeCard } from '../idee-card/idee-card';
@@ -9,6 +9,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { obtenirCouleurCategorie } from '../../utils/couleur-categorie';
 import { AuthService } from '../../services/auth';
 import { IdeeForm } from '../idee-form/idee-form';
+
 
 
 @Component({
@@ -30,6 +31,9 @@ export class IdeeList {
 
   // Identifiant de l'idée actuellement consultée.
   protected readonly ideeSelectionneeId = signal<number | null>(null);
+
+  // Accéder au formulaire de création et de modification des idées.
+  protected readonly formulaireIdee = viewChild(IdeeForm);
 
   // Récupérer automatiquement la version actuelle de l'idée.
   protected readonly ideeSelectionnee = computed(() =>
@@ -140,6 +144,30 @@ export class IdeeList {
       // Forcer une actualisation si nous sommes déjà en page 1.
       this.actualisation.update(valeur => valeur + 1);
     }
+
+    /** Actualise la carte après la modification d'une idée. */
+protected actualiserIdee(ideeModifiee: Idee): void {
+  const categorie = this.categorieService.categorieSelectionnee();
+
+  // Retirer la carte si elle ne correspond plus au filtre actif.
+  if (categorie !== null && ideeModifiee.categorie.id !== categorie) {
+    if (this.idees().some(idee => idee.id === ideeModifiee.id)) {
+      this.idees.update(liste =>
+        liste.filter(idee => idee.id !== ideeModifiee.id)
+      );
+
+      this.totalIdees.update(total => total - 1);
+    }
+    return;
+  }
+
+  // Remplacer uniquement l'idée modifiée.
+  this.idees.update(liste =>
+    liste.map(idee =>
+      idee.id === ideeModifiee.id ? ideeModifiee : idee
+    )
+  );
+}
 
     /** Ajoute ou retire un like selon son état actuel. */
   protected basculerLike(idee: Idee): void {

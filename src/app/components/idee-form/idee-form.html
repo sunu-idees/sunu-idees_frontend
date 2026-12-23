@@ -1,10 +1,13 @@
 <!-- Formulaire de publication d'une idée -->
 <aside class="rounded-2xl border border-slate-100 bg-white p-5 shadow-sm sm:p-6">
   <!-- Présentation -->
-  <h2 class="text-xl font-bold text-blue-600">Nouvelle Idée</h2>
+  <h2 class="text-xl font-bold text-blue-600">{{ ideeEnEdition() ? 'Modifier mon idée' : 'Nouvelle Idée' }}</h2>
 
   <p class="mt-2 text-sm leading-5 text-slate-600">
-    Partagez votre suggestion anonymement avec la communauté.
+    {{ ideeEnEdition()
+    ? 'Modifiez les informations de votre idée.'
+    : 'Partagez votre suggestion anonymement avec la communauté.'
+    }}
   </p>
 
   <!-- Confirmation de publication -->
@@ -72,7 +75,9 @@
         class="h-11 w-full cursor-pointer rounded-lg border border-slate-300 bg-slate-50 px-3 text-sm text-slate-900 outline-none transition-colors focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
       >
         <!-- Classification automatique par l'IA -->
+         @if (!ideeEnEdition()) {
         <option [ngValue]="null">Détection automatique (IA)</option>
+        }
 
         <!-- Catégories provenant du backend -->
         @for (categorie of categories(); track categorie.id) {
@@ -128,7 +133,24 @@
         />
       </svg>
 
-      {{ chargement() ? 'Publication en cours...' : "Soumettre l'idée" }}
+      @if (chargement()) {
+            {{ ideeEnEdition() ? 'Enregistrement...' : 'Publication en cours...' }}
+            } @else {
+            {{ ideeEnEdition() ? 'Enregistrer' : "Soumettre l'idée" }}
+            }
     </button>
+    @if (ideeEnEdition()) {
+  <button
+    type="button"
+    (click)="annulerModification(form)"
+    [disabled]="chargement()"
+    class="h-11 w-full cursor-pointer rounded-xl
+           border border-slate-300 bg-white
+           font-semibold text-slate-700
+           transition-colors hover:bg-slate-100"
+  >
+    Annuler
+  </button>
+}
   </form>
 </aside>

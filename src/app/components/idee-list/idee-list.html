@@ -2,7 +2,10 @@
   <div class="mx-auto grid max-w-[1104px] grid-cols-1 gap-8 lg:grid-cols-3 items-start">
     <!-- Formulaire réservé aux utilisateurs connectés -->
     @if (profil()) {
-      <app-idee-form (ideeCreee)="actualiserMur()" />
+      <app-idee-form
+        (ideeCreee)="actualiserMur()"
+        (ideeModifiee)="actualiserIdee($event)"
+      />
     } @else {
       <!-- Colonne gauche : invitation à participer -->
       <aside class="rounded-2xl border border-slate-100 bg-white p-7 text-center shadow-sm">
@@ -94,6 +97,7 @@
             [connecte]="profil() !== null" 
             [likeEnCours]="likesEnCours().includes(publication.id)"
             (likeDemande)="basculerLike($event)" 
+            (modificationDemandee)="formulaireIdee()?.preparerModification($event)" 
             (consulter)="ouvrirModale($event, modaleIdee)" />
           } @empty {
             <p class="col-span-full py-10 text-center text-slate-500">
@@ -301,3 +305,4 @@
     </div>
   }
 </dialog>
+
