@@ -62,4 +62,11 @@ export class IdeeService {
         donnees
     );
     }
+
+    /** Supprime une idée active appartenant à l'utilisateur. */
+    supprimerIdee(ideeId: number): Observable<void> {
+    return this.http.delete<void>(
+        `${this.apiUrl}${ideeId}/`
+    );
+    }
 }
