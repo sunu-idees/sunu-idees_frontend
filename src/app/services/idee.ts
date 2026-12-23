@@ -2,7 +2,7 @@ import { Service, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../environments/environment';
-import { PaginationIdees } from '../models/idee.model';
+import { Idee, CreationIdee, PaginationIdees } from '../models/idee.model';
 
 
 @Service()
@@ -30,6 +30,11 @@ export class IdeeService {
         }
 
         return this.http.get<PaginationIdees>(this.apiUrl, { params });
+    }
+
+    /** Publie une nouvelle idée avec une catégorie manuelle ou automatique. */
+    creerIdee(donnees: CreationIdee): Observable<Idee> {
+    return this.http.post<Idee>(this.apiUrl, donnees);
     }
 
 }

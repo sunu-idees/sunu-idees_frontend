@@ -15,6 +15,9 @@ export class CategorieService {
     // Catégorie sélectionnée dans le Header pour filtrer les idées.
     readonly categorieSelectionnee = signal<number | null>(null);
 
+    // Liste des catégories partagée entre le header et le formulaire.
+    readonly categories = signal<Categorie[]>([]);
+
     // Récupère toutes les catégories actives depuis le backend.
     getCategories(): Observable<Categorie[]> {
     return this.http.get<Categorie[]>(this.apiUrl);

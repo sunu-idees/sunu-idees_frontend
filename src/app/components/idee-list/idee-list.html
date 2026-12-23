@@ -1,58 +1,63 @@
 <main class="px-5 py-8">
   <div class="mx-auto grid max-w-[1104px] grid-cols-1 gap-8 lg:grid-cols-3 items-start">
-    <!-- Colonne gauche : invitation à participer -->
-    <aside class="rounded-2xl border border-slate-100 bg-white p-7 text-center shadow-sm">
-      <!-- Illustration -->
-      <img
-        src="images/01-Ampoule.png"
-        alt="Ampoule entourée de bulles de discussion"
-        class="mx-auto mb-5 w-full max-w-80 object-contain"
-      />
+    <!-- Formulaire réservé aux utilisateurs connectés -->
+    @if (profil()) {
+      <app-idee-form (ideeCreee)="actualiserMur()" />
+    } @else {
+      <!-- Colonne gauche : invitation à participer -->
+      <aside class="rounded-2xl border border-slate-100 bg-white p-7 text-center shadow-sm">
+        <!-- Illustration -->
+        <img
+          src="images/01-Ampoule.png"
+          alt="Ampoule entourée de bulles de discussion"
+          class="mx-auto mb-5 w-full max-w-80 object-contain"
+        />
 
-      <!-- Présentation -->
-      <h2 class="mb-4 text-[26px] font-bold text-blue-600">Une idée à partager ?</h2>
+        <!-- Présentation -->
+        <h2 class="mb-4 text-[26px] font-bold text-blue-600">Une idée à partager ?</h2>
 
-      <p class="mb-10 text-base leading-6 text-slate-800">
-        Proposez vos idées pour améliorer la vie étudiante. Votre nom ne sera pas affiché sur le mur
-        public.
-      </p>
+        <p class="mb-10 text-base leading-6 text-slate-800">
+          Proposez vos idées pour améliorer la vie étudiante. Votre nom ne sera pas affiché sur le
+          mur public.
+        </p>
 
-      <!-- Bouton de connexion -->
-      <a
-        routerLink="/connexion"
-        class="flex w-full items-center justify-center gap-3 rounded-xl bg-linear-to-r from-blue-500 to-indigo-600 px-4 py-3 font-semibold text-white transition-opacity hover:opacity-90"
-      >
-        <svg
-          xmlns="http://www.w3.org/2000/svg"
-          width="22"
-          height="22"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="1.8"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          aria-hidden="true"
-        >
-          <circle cx="12" cy="7" r="4" />
-          <path d="M4 21v-2a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4v2Z" />
-        </svg>
-
-        Se connecter
-      </a>
-
-      <!-- Lien d'inscription -->
-      <p class="mt-5 text-sm text-slate-800">
-        Pas encore de compte ?
-
+        <!-- Bouton de connexion -->
         <a
-          routerLink="/inscription"
-          class="font-bold text-blue-600 underline hover:text-indigo-700"
+          routerLink="/connexion"
+          class="flex w-full items-center justify-center gap-3 rounded-xl bg-linear-to-r from-blue-500 to-indigo-600 px-4 py-3 font-semibold text-white transition-opacity hover:opacity-90"
         >
-          S'inscrire
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="22"
+            height="22"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <circle cx="12" cy="7" r="4" />
+            <path d="M4 21v-2a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4v2Z" />
+          </svg>
+
+          Se connecter
         </a>
-      </p>
-    </aside>
+
+        <!-- Lien d'inscription -->
+        <p class="mt-5 text-sm text-slate-800">
+          Pas encore de compte ?
+
+          <a
+            routerLink="/inscription"
+            class="font-bold text-blue-600 underline hover:text-indigo-700"
+          >
+            S'inscrire
+          </a>
+        </p>
+      </aside>
+    }
 
     <!-- Colonne droite : mur des idées -->
     <section class="flex min-w-0 flex-col lg:col-span-2">

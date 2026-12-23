@@ -1,7 +1,8 @@
-import { Component, inject, signal, OnInit } from '@angular/core';
+import { Component, inject, signal, computed, OnInit } from '@angular/core';
 import { Router, RouterLink, isActive } from '@angular/router';
 import { CategorieService } from '../../services/categorie';
-import { Categorie } from '../../models/categorie.model';
+import { AuthService } from '../../services/auth';
+
 
 @Component({
   imports: [RouterLink],
@@ -11,6 +12,11 @@ import { Categorie } from '../../models/categorie.model';
 export class Header implements OnInit {
   private readonly categorieService = inject(CategorieService);
 
+  private readonly authService = inject(AuthService);
+
+  // Profil de l'utilisateur actuellement connecté.
+  protected readonly profil = this.authService.profil;
+
   private readonly router = inject(Router);
 
   // Vérifie si l'utilisateur se trouve sur le mur des idées.
@@ -19,13 +25,27 @@ export class Header implements OnInit {
   });
 
   // Liste réactive des catégories récupérées depuis le backend.
-  protected readonly categories = signal<Categorie[]>([]);
+  protected readonly categories = this.categorieService.categories;
 
   // Indique si la récupération des catégories est en cours.
   protected readonly chargement = signal(true);
 
   // Message d'erreur en cas d'échec de récupération des catégories.
   protected readonly erreurCategories = signal('');
+
+  /** Génère les initiales à partir du profil de l'utilisateur connecté. */
+  protected readonly initiales = computed(() => {
+    const profil = this.authService.profil();
+
+    if (!profil) {
+      return '';
+    }
+
+    const prenom = profil.first_name.trim().charAt(0);
+    const nom = profil.last_name.trim().charAt(0);
+
+    return (prenom + nom).toUpperCase();
+  });
 
   /** Charge les catégories dès l'initialisation du composant. */
   ngOnInit(): void {

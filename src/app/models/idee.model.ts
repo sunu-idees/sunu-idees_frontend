@@ -12,6 +12,13 @@ export interface Idee {
     updated_at: string;
 }
 
+/** Données nécessaires à la publication d'une idée. */
+export interface CreationIdee {
+  titre: string;
+  description: string;
+  categorie_id?: number;
+}
+
 /** Représente une réponse paginée contenant des idées. */
 export interface PaginationIdees {
   count: number;

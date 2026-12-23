@@ -6,16 +6,23 @@ import { RouterLink } from '@angular/router';
 import { CategorieService } from '../../services/categorie';
 import { Subscription } from 'rxjs';
 import { obtenirCouleurCategorie } from '../../utils/couleur-categorie';
+import { AuthService } from '../../services/auth';
+import { IdeeForm } from '../idee-form/idee-form';
 
 
 @Component({
-  imports: [IdeeCard, RouterLink],
+  imports: [IdeeCard, RouterLink, IdeeForm],
   selector: 'app-idee-list',
   templateUrl: './idee-list.html',
 })
 export class IdeeList {
   private readonly ideeService = inject(IdeeService);
   private readonly categorieService = inject(CategorieService);
+
+  private readonly authService = inject(AuthService);
+
+  // Profil de l'utilisateur actuellement connecté.
+  protected readonly profil = this.authService.profil;
 
   // Liste des idées de la page actuelle.
   protected readonly idees = signal<Idee[]>([]);
@@ -30,6 +37,9 @@ export class IdeeList {
 
   // Nombre total d'idées correspondant aux filtres.
   protected readonly totalIdees = signal(0);
+
+  // Permet de demander une nouvelle récupération des idées.
+  private readonly actualisation = signal(0);
 
   // Revenir à la première page lors d'un changement de catégorie.
   protected readonly pageActuelle = linkedSignal({
@@ -57,6 +67,8 @@ export class IdeeList {
   constructor() {
       // Recharger les idées lorsque la page ou la catégorie change.
       effect((onCleanup) => {
+        // Surveiller les demandes d'actualisation du mur.
+        this.actualisation();
         const abonnement = this.chargerIdees();
 
         // Annuler la requête précédente si nécessaire.
@@ -100,6 +112,19 @@ export class IdeeList {
 
       this.pageActuelle.set(page);
 
+    }
+
+    /** Actualise le mur après la publication d'une idée. */
+    protected actualiserMur(): void {
+
+      // Revenir à la première page si nécessaire.
+      if (this.pageActuelle() !== 1) {
+        this.pageActuelle.set(1);
+        return;
+      }
+
+      // Forcer une actualisation si nous sommes déjà en page 1.
+      this.actualisation.update(valeur => valeur + 1);
     }
 
     /** Affiche le contenu intégral de l'idée sélectionnée. */
