@@ -82,6 +82,13 @@ export class IdeeList {
   // Message d'erreur lié aux likes.
   protected readonly erreurLike = signal('');
 
+  // Idée sélectionnée pour la suppression.
+  protected readonly ideeASupprimer = signal<Idee | null>(null);
+
+  // Gestion de la suppression.
+  protected readonly suppressionEnCours = signal(false);
+  protected readonly erreurSuppression = signal('');
+
   constructor() {
       // Recharger les idées lorsque la page ou la catégorie change.
       effect((onCleanup) => {
@@ -247,5 +254,104 @@ protected actualiserIdee(ideeModifiee: Idee): void {
     this.erreurLike.set('');
     modale.showModal();
   }
+
+  /** Ouvre la fenêtre de confirmation de suppression. */
+  protected ouvrirSuppression(
+    idee: Idee,
+    modale: HTMLDialogElement
+  ): void {
+    if (!this.profil() || !idee.est_auteur || idee.archivee) {
+      return;
+    }
+
+    this.ideeASupprimer.set(idee);
+    this.erreurSuppression.set('');
+    modale.showModal();
+  }
+
+  /** Supprime définitivement l'idée sélectionnée. */
+protected confirmerSuppression(modale: HTMLDialogElement): void {
+  const idee = this.ideeASupprimer();
+
+  // Vérifier les permissions et empêcher les doubles clics.
+  if (
+    !idee ||
+    !this.profil() ||
+    !idee.est_auteur ||
+    idee.archivee ||
+    this.suppressionEnCours()
+  ) {
+    return;
+  }
+
+  this.suppressionEnCours.set(true);
+  this.erreurSuppression.set('');
+
+  this.ideeService.supprimerIdee(idee.id)
+    .pipe(
+      finalize(() => this.suppressionEnCours.set(false))
+    )
+    .subscribe({
+      next: () => {
+        // Fermer la modale après confirmation du backend.
+        modale.close();
+
+        // Quitter le mode modification si nécessaire.
+        this.formulaireIdee()?.quitterEditionSiSupprimee(idee.id);
+
+        // Actualiser les cartes et la pagination.
+        this.retirerIdeeDuMur(idee.id);
+      },
+
+      error: (erreur: HttpErrorResponse) => {
+        if (erreur.status === 401) {
+          this.erreurSuppression.set(
+            'Votre session a expiré. Veuillez vous reconnecter.'
+          );
+        } else if (erreur.status === 403) {
+          this.erreurSuppression.set(
+            'Vous ne pouvez pas supprimer cette idée.'
+          );
+        } else if (erreur.status === 404) {
+          this.erreurSuppression.set(
+            'Cette idée n’existe plus.'
+          );
+        } else if (erreur.status === 0) {
+          this.erreurSuppression.set(
+            'Impossible de contacter le serveur.'
+          );
+        } else {
+          this.erreurSuppression.set(
+            'Impossible de supprimer cette idée.'
+          );
+        }
+      }
+    });
+}
+
+/** Retire une idée du mur et ajuste la pagination. */
+private retirerIdeeDuMur(ideeId: number): void {
+  const page = this.pageActuelle();
+  const pageSuivanteExiste = page < this.nombrePages();
+
+  // Retirer la carte supprimée.
+  this.idees.update(liste =>
+    liste.filter(idee => idee.id !== ideeId)
+  );
+
+  // Mettre à jour le nombre total d'idées.
+  this.totalIdees.update(total => Math.max(0, total - 1));
+
+  // Revenir à la page précédente si la dernière page disparaît.
+  if (page > 1 && page > this.nombrePages()) {
+    this.pageActuelle.set(page - 1);
+    return;
+  }
+
+  // Compléter la page avec les idées de la page suivante.
+  if (pageSuivanteExiste) {
+    this.actualisation.update(valeur => valeur + 1);
+  }
+}
 
 }
