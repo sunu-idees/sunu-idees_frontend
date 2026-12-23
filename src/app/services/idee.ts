@@ -37,4 +37,18 @@ export class IdeeService {
     return this.http.post<Idee>(this.apiUrl, donnees);
     }
 
+    /** Ajoute un like à une idée active. */
+    ajouterLike(ideeId: number): Observable<{ message: string }> {
+    return this.http.post<{ message: string }>(
+        `${this.apiUrl}${ideeId}/like/`,
+        null
+    );
+    }
+
+    /** Retire le like de l'utilisateur connecté sur une idée. */
+    retirerLike(ideeId: number): Observable<void> {
+    return this.http.delete<void>(
+        `${this.apiUrl}${ideeId}/like/`
+    );
+    }
 }

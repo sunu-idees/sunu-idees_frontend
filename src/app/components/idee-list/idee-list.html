@@ -62,6 +62,16 @@
     <!-- Colonne droite : mur des idées -->
     <section class="flex min-w-0 flex-col lg:col-span-2">
       <h1 class="mb-5 text-2xl font-bold leading-none text-blue-600">Mur des Idées</h1>
+      <!-- Erreur lors de l'ajout ou du retrait d'un like -->
+      @if (erreurLike()) {
+        <p
+          role="alert"
+          class="mb-4 rounded-lg border border-red-200
+                bg-red-50 px-4 py-3 text-sm text-red-700"
+        >
+          {{ erreurLike() }}
+        </p>
+      }
 
       <!-- État de chargement -->
       @if (chargement()) {
@@ -79,7 +89,12 @@
       @else {
         <div class="grid grid-cols-1 gap-5 md:grid-cols-2">
           @for (publication of idees(); track publication.id) {
-            <app-idee-card [idee]="publication" (consulter)="ouvrirModale($event, modaleIdee)" />
+            <app-idee-card 
+            [idee]="publication" 
+            [connecte]="profil() !== null" 
+            [likeEnCours]="likesEnCours().includes(publication.id)"
+            (likeDemande)="basculerLike($event)" 
+            (consulter)="ouvrirModale($event, modaleIdee)" />
           } @empty {
             <p class="col-span-full py-10 text-center text-slate-500">
               Aucune idée disponible pour le moment.
@@ -170,7 +185,7 @@
 <dialog
   #modaleIdee
   aria-label="Détail de l'idée"
-  (close)="ideeSelectionnee.set(null)"
+  (close)="ideeSelectionneeId.set(null)"
   class="m-auto max-h-[85dvh] w-11/12 max-w-lg overflow-y-auto rounded-2xl bg-white p-6 shadow-xl backdrop:bg-black/40 backdrop:backdrop-blur-sm sm:p-8"
 >
   <!-- Bouton de fermeture -->
@@ -215,10 +230,66 @@
     <p class="leading-7 text-slate-700 whitespace-pre-line wrap-anywhere">
       {{ idee.description }}
     </p>
-
+    <!-- Erreur lors de la modification du like -->
+    @if (erreurLike()) {
+      <p
+        role="alert"
+        class="mt-4 rounded-lg border border-red-200
+              bg-red-50 px-4 py-3 text-sm text-red-700"
+      >
+        {{ erreurLike() }}
+      </p>
+    }
     <!-- Pied de la modale -->
     <div class="mt-8 flex items-center justify-between border-t border-slate-100 pt-5">
-      <span class="font-semibold text-blue-600"> {{ idee.nombre_likes }} J'aime </span>
+     <!-- Gestion des likes dans la modale -->
+  <button
+    type="button"
+    (click)="basculerLike(idee)"
+    [disabled]="!profil() || idee.archivee || likesEnCours().includes(idee.id)"
+    [attr.aria-pressed]="idee.a_like"
+    aria-label="J'aime cette idée"
+    [class.opacity-50]="likesEnCours().includes(idee.id)"
+    class="flex items-center gap-2 rounded-lg py-2
+          font-semibold transition-all duration-200
+          enabled:cursor-pointer enabled:hover:scale-105
+          enabled:active:scale-95 disabled:cursor-default
+          focus-visible:outline-2 focus-visible:outline-blue-600"
+  >
+    <!-- Icône pouce -->
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 24 24"
+      [attr.fill]="idee.a_like || !profil() ? 'currentColor' : 'none'"
+      stroke="currentColor"
+      stroke-width="1.7"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      [class.text-blue-600]="!idee.archivee"
+      [class.text-slate-400]="idee.archivee"
+      class="size-6 transition-colors duration-200"
+      aria-hidden="true"
+    >
+      <path
+        d="M2 10h4v12H2a1 1 0 0 1-1-1V11a1 1 0 0 1 1-1Z
+          M8 10l4-5c.5-.7.8-1.5.8-2.4V2a1 1 0 0 1 1-1
+          3.2 3.2 0 0 1 3.2 3.2V5l-1 4h4.5
+          a2.5 2.5 0 0 1 2.4 3.2l-2.2 7.5
+          A3.2 3.2 0 0 1 17.6 22H8V10Z"
+      />
+    </svg>
+
+    <!-- Compteur de likes -->
+    <span
+      class="text-base font-semibold"
+      [class.text-blue-600]="idee.a_like && !idee.archivee"
+      [class.text-slate-700]="!idee.a_like && !idee.archivee"
+      [class.text-slate-400]="idee.archivee"
+      aria-live="polite"
+    >
+      {{ idee.nombre_likes }} J'aime
+    </span>
+  </button>
 
       <button
         type="button"

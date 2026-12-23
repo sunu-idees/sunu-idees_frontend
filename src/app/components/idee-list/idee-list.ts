@@ -4,7 +4,8 @@ import { Idee } from '../../models/idee.model';
 import { IdeeCard } from '../idee-card/idee-card';
 import { RouterLink } from '@angular/router';
 import { CategorieService } from '../../services/categorie';
-import { Subscription } from 'rxjs';
+import { Subscription, Observable, finalize } from 'rxjs';
+import { HttpErrorResponse } from '@angular/common/http';
 import { obtenirCouleurCategorie } from '../../utils/couleur-categorie';
 import { AuthService } from '../../services/auth';
 import { IdeeForm } from '../idee-form/idee-form';
@@ -27,8 +28,15 @@ export class IdeeList {
   // Liste des idées de la page actuelle.
   protected readonly idees = signal<Idee[]>([]);
 
-  // Idée actuellement affichée dans la modale.
-  protected readonly ideeSelectionnee = signal<Idee | null>(null);
+  // Identifiant de l'idée actuellement consultée.
+  protected readonly ideeSelectionneeId = signal<number | null>(null);
+
+  // Récupérer automatiquement la version actuelle de l'idée.
+  protected readonly ideeSelectionnee = computed(() =>
+    this.idees().find(
+      idee => idee.id === this.ideeSelectionneeId()
+    ) ?? null
+  );
 
   // Détermine la couleur de la catégorie dans la modale.
   protected readonly couleurCategorie = computed(() =>
@@ -63,6 +71,12 @@ export class IdeeList {
   // Gestion du chargement et des erreurs.
   protected readonly chargement = signal(false);
   protected readonly erreur = signal('');
+
+  // Identifiants des idées dont le like est en cours de traitement.
+  protected readonly likesEnCours = signal<number[]>([]);
+
+  // Message d'erreur lié aux likes.
+  protected readonly erreurLike = signal('');
 
   constructor() {
       // Recharger les idées lorsque la page ou la catégorie change.
@@ -127,9 +141,82 @@ export class IdeeList {
       this.actualisation.update(valeur => valeur + 1);
     }
 
+    /** Ajoute ou retire un like selon son état actuel. */
+  protected basculerLike(idee: Idee): void {
+
+    // Vérifier les permissions et empêcher les doubles clics.
+    if (
+      !this.profil() ||
+      idee.archivee ||
+      this.likesEnCours().includes(idee.id)
+    ) {
+      return;
+    }
+
+    this.erreurLike.set('');
+
+    // Marquer cette idée comme étant en cours de traitement.
+    this.likesEnCours.update(ids => [...ids, idee.id]);
+
+    // Choisir la requête selon l'état actuel du like.
+    const requete: Observable<unknown> = idee.a_like
+      ? this.ideeService.retirerLike(idee.id)
+      : this.ideeService.ajouterLike(idee.id);
+
+    requete
+      .pipe(
+        finalize(() => {
+          // Réactiver le bouton après la requête.
+          this.likesEnCours.update(ids =>
+            ids.filter(id => id !== idee.id)
+          );
+        })
+      )
+      .subscribe({
+        next: () => {
+          // Actualiser uniquement l'idée concernée.
+          this.idees.update(liste =>
+            liste.map(publication => {
+              if (publication.id !== idee.id) {
+                return publication;
+              }
+
+              return {
+                ...publication,
+                a_like: !idee.a_like,
+                nombre_likes: Math.max(
+                  0,
+                  publication.nombre_likes + (idee.a_like ? -1 : 1)
+                )
+              };
+            })
+          );
+        },
+
+        error: (erreur: HttpErrorResponse) => {
+          if (erreur.status === 401) {
+            this.erreurLike.set(
+              'Votre session a expiré. Veuillez vous reconnecter.'
+            );
+          } else if (erreur.status === 400) {
+            this.erreurLike.set('Vous avez déjà liké cette idée.');
+          } else if (erreur.status === 404) {
+            this.erreurLike.set(
+              'Cette idée ou ce like n’est plus disponible.'
+            );
+          } else {
+            this.erreurLike.set(
+              'Impossible de modifier le like. Veuillez réessayer.'
+            );
+          }
+        }
+      });
+  }
+
     /** Affiche le contenu intégral de l'idée sélectionnée. */
     protected ouvrirModale(idee: Idee, modale: HTMLDialogElement): void {
-    this.ideeSelectionnee.set(idee);
+    this.ideeSelectionneeId.set(idee.id);
+    this.erreurLike.set('');
     modale.showModal();
   }
 

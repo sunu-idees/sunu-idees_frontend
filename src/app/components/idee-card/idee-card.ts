@@ -11,8 +11,24 @@ export class IdeeCard {
   // Idée transmise par le composant parent.
   readonly idee = input.required<Idee>();
 
+  // Indique si un utilisateur est connecté.
+  readonly connecte = input(false);
+
+  // Indique si une requête de like est en cours.
+  readonly likeEnCours = input(false);
+
   // Transmet au parent l'idée sélectionnée par l'utilisateur.
   readonly consulter = output<Idee>();
+
+  // Informe le parent que l'utilisateur souhaite modifier son like.
+  readonly likeDemande = output<Idee>();
+
+  // Autorise les likes uniquement sur les idées actives.
+  protected readonly peutLiker = computed(() => {
+    return this.connecte()
+      && !this.idee().archivee
+      && !this.likeEnCours();
+  });
 
   // Détermine la couleur du badge de la catégorie.
   protected readonly couleurCategorie = computed(() =>

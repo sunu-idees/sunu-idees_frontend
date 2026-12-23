@@ -27,11 +27,30 @@
 
   <!-- Nombre de likes -->
   <div class="mt-5 flex items-center justify-end gap-2">
+    <button
+      type="button"
+      (click)="likeDemande.emit(idee())"
+      [disabled]="!peutLiker()"
+      [attr.aria-pressed]="idee().a_like"
+      [attr.aria-label]="'J\'aime cette idée : ' + idee().titre"
+      [class.opacity-50]="likeEnCours()"
+      class="relative z-10 flex min-h-10 items-center gap-2
+            rounded-lg px-1 transition-all duration-200
+            enabled:cursor-pointer enabled:hover:scale-110
+            enabled:active:scale-95 disabled:cursor-default
+            focus-visible:outline-2 focus-visible:outline-blue-600"
+    >
     <svg
       xmlns="http://www.w3.org/2000/svg"
       viewBox="0 0 24 24"
-      fill="currentColor"
-      class="h-6 w-6 text-blue-600"
+      [attr.fill]="idee().a_like || !connecte() ? 'currentColor' : 'none'"
+      stroke="currentColor"
+      stroke-width="1.7"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      [class.text-blue-600]="!idee().archivee"
+      [class.text-slate-400]="idee().archivee"
+      class="size-6 transition-colors duration-200"
       aria-hidden="true"
     >
       <path
@@ -43,10 +62,16 @@
       />
     </svg>
 
-    <span class="text-lg font-bold text-slate-700">
+    <span
+      class="text-lg font-bold transition-colors"
+      [class.text-blue-600]="idee().a_like && !idee().archivee"
+      [class.text-slate-700]="!idee().a_like && !idee().archivee"
+      [class.text-slate-400]="idee().archivee"
+    >
       {{ idee().nombre_likes }}
       <span class="sr-only">J'aime</span>
     </span>
+    </button>
   </div>
 
   <!-- Ouvrir le détail de l'idée au clic sur la carte -->
