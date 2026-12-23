@@ -22,8 +22,8 @@ export class IdeeForm {
 
   private readonly ideeService = inject(IdeeService);
 
-  // Référence vers le formulaire situé à gauche du mur.
-  protected readonly formulaireIdee = viewChild(IdeeForm);
+  // Accéder à la directive du formulaire réactif.
+  private readonly formulaire = viewChild.required(FormGroupDirective);
 
   // Gestion de l'état de la publication.
   protected readonly chargement = signal(false);
@@ -98,13 +98,20 @@ preparerModification(idee: Idee): void {
   document.getElementById('titre-idee')?.focus();
 }
 
-/** Quitte le mode modification et restaure le brouillon. */
-protected annulerModification(form: FormGroupDirective): void {
-  this.ideeEnEdition.set(null);
-  this.erreur.set('');
-  this.succes.set('');
-  form.resetForm(this.brouillon);
-}
+  /** Quitte le mode modification et restaure le brouillon. */
+  protected annulerModification(form: FormGroupDirective): void {
+    this.ideeEnEdition.set(null);
+    this.erreur.set('');
+    this.succes.set('');
+    form.resetForm(this.brouillon);
+  }
+
+  /** Quitte le mode modification si l'idée éditée est supprimée. */
+  quitterEditionSiSupprimee(ideeId: number): void {
+    if (this.ideeEnEdition()?.id === ideeId) {
+      this.annulerModification(this.formulaire());
+    }
+  }
 
   /** Valide et publie une nouvelle idée. */
   protected soumettre(form: FormGroupDirective): void {

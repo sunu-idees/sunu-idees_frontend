@@ -26,6 +26,9 @@ export class IdeeCard {
   // Transmet au parent l'idée que l'auteur souhaite modifier.
   readonly modificationDemandee = output<Idee>();
 
+  // Transmettre au parent l'idée à supprimer.
+  readonly suppressionDemandee = output<Idee>();
+
   // Autorise les likes uniquement sur les idées actives.
   protected readonly peutLiker = computed(() => {
     return this.connecte()
