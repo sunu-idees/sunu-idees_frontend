@@ -2,7 +2,7 @@ import { Service, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../environments/environment';
-import { Idee, CreationIdee, PaginationIdees } from '../models/idee.model';
+import { Idee, CreationIdee, ModificationIdee, PaginationIdees } from '../models/idee.model';
 
 
 @Service()
@@ -49,6 +49,17 @@ export class IdeeService {
     retirerLike(ideeId: number): Observable<void> {
     return this.http.delete<void>(
         `${this.apiUrl}${ideeId}/like/`
+    );
+    }
+
+    /** Modifie partiellement une idée active appartenant à l'utilisateur. */
+    modifierIdee(
+    ideeId: number,
+    donnees: ModificationIdee
+    ): Observable<Idee> {
+    return this.http.patch<Idee>(
+        `${this.apiUrl}${ideeId}/`,
+        donnees
     );
     }
 }

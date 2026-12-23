@@ -1,4 +1,4 @@
-import { Component, inject, signal, output } from '@angular/core';
+import { Component, inject, signal, output, viewChild } from '@angular/core';
 import {
   ReactiveFormsModule,
   FormGroup,
@@ -8,7 +8,7 @@ import {
 } from '@angular/forms';
 import { CategorieService } from '../../services/categorie';
 import { IdeeService } from '../../services/idee';
-import { CreationIdee } from '../../models/idee.model';
+import { CreationIdee, Idee, ModificationIdee } from '../../models/idee.model';
 import { HttpErrorResponse } from '@angular/common/http';
 import { finalize } from 'rxjs';
 
@@ -22,10 +22,19 @@ export class IdeeForm {
 
   private readonly ideeService = inject(IdeeService);
 
+  // Référence vers le formulaire situé à gauche du mur.
+  protected readonly formulaireIdee = viewChild(IdeeForm);
+
   // Gestion de l'état de la publication.
   protected readonly chargement = signal(false);
   protected readonly erreur = signal('');
   protected readonly succes = signal('');
+
+  // Idée actuellement en cours de modification.
+  protected readonly ideeEnEdition = signal<Idee | null>(null);
+
+  // Informer le parent après une modification réussie.
+  readonly ideeModifiee = output<Idee>();
 
   // Informe le composant parent qu'une idée a été publiée.
   readonly ideeCreee = output<void>();
@@ -60,6 +69,43 @@ export class IdeeForm {
   // Accès simplifié aux champs du formulaire.
   protected readonly champs = this.ideeForm.controls;
 
+  // Conserver un éventuel brouillon de création.
+private brouillon = this.ideeForm.getRawValue();
+
+/** Préremplit le formulaire existant pour modifier une idée. */
+preparerModification(idee: Idee): void {
+  if (!idee.est_auteur || idee.archivee || this.chargement()) {
+    return;
+  }
+
+  if (!this.ideeEnEdition()) {
+    this.brouillon = this.ideeForm.getRawValue();
+  }
+
+  this.ideeEnEdition.set(idee);
+  this.erreur.set('');
+  this.succes.set('');
+
+  this.ideeForm.reset();
+
+  this.ideeForm.patchValue({
+    titre: idee.titre,
+    categorie_id: idee.categorie.id,
+    description: idee.description
+  });
+
+  // Ramener l'utilisateur vers le formulaire, notamment sur mobile.
+  document.getElementById('titre-idee')?.focus();
+}
+
+/** Quitte le mode modification et restaure le brouillon. */
+protected annulerModification(form: FormGroupDirective): void {
+  this.ideeEnEdition.set(null);
+  this.erreur.set('');
+  this.succes.set('');
+  form.resetForm(this.brouillon);
+}
+
   /** Valide et publie une nouvelle idée. */
   protected soumettre(form: FormGroupDirective): void {
 
@@ -67,7 +113,6 @@ export class IdeeForm {
     if (this.chargement()) {
       return;
     }
-
     // Réinitialiser les messages précédents.
     this.erreur.set('');
     this.succes.set('');
@@ -93,22 +138,57 @@ export class IdeeForm {
       donnees.categorie_id = categorie_id;
     }
 
+    const originale = this.ideeEnEdition();
+const modifications: ModificationIdee = {};
+
+// Identifier uniquement les champs modifiés.
+if (originale) {
+  if (donnees.titre !== originale.titre) {
+    modifications.titre = donnees.titre;
+  }
+
+  if (donnees.description !== originale.description) {
+    modifications.description = donnees.description;
+  }
+
+  if (categorie_id !== null && categorie_id !== originale.categorie.id) {
+    modifications.categorie_id = categorie_id;
+  }
+
+  // Éviter une requête inutile.
+  if (Object.keys(modifications).length === 0) {
+    this.erreur.set('Aucune modification détectée.');
+    return;
+  }
+}
+
+// Choisir la requête selon le mode du formulaire.
+const requete = originale
+  ? this.ideeService.modifierIdee(originale.id, modifications)
+  : this.ideeService.creerIdee(donnees);
+
     // Démarrer la publication.
     this.chargement.set(true);
 
-    this.ideeService.creerIdee(donnees)
+    requete
       .pipe(
         finalize(() => this.chargement.set(false))
       )
       .subscribe({
-        next: () => {
-          this.succes.set('Votre idée a été publiée avec succès.');
+        next: (idee) => {
+  // Cas d'une modification.
+  if (originale) {
+    this.ideeEnEdition.set(null);
+    form.resetForm(this.brouillon);
+    this.ideeModifiee.emit(idee);
+    return;
+  }
 
-          // Réinitialiser les champs et l'état du formulaire.
-          form.resetForm();
-          // Prévenir le parent pour actualiser le mur.
-          this.ideeCreee.emit();
-        },
+  // Cas d'une création.
+  this.succes.set('Votre idée a été publiée avec succès.');
+  form.resetForm();
+  this.ideeCreee.emit();
+},
 
         error: (erreur: HttpErrorResponse) => {
           if (erreur.status === 400) {
@@ -121,13 +201,14 @@ export class IdeeForm {
           } else if (erreur.status === 401) {
             this.erreur.set(
               'Votre session a expiré. Veuillez vous reconnecter.'
-            );
+            ); } else if (erreur.status === 403) {
+            this.erreur.set('Vous ne pouvez pas modifier cette idée.');
+          } else if (erreur.status === 404) {
+            this.erreur.set('Cette idée est introuvable.');
           } else if (erreur.status === 0) {
             this.erreur.set('Impossible de contacter le serveur.');
           } else {
-            this.erreur.set(
-              'Impossible de publier votre idée. Veuillez réessayer.'
-            );
+            this.erreur.set('Impossible d\'enregistrer votre idée. Veuillez réessayer.');
           }
         }
       });

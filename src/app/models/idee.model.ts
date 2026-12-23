@@ -19,6 +19,9 @@ export interface CreationIdee {
   categorie_id?: number;
 }
 
+/** Données permettant la modification partielle d'une idée. */
+export type ModificationIdee = Partial<CreationIdee>;
+
 /** Représente une réponse paginée contenant des idées. */
 export interface PaginationIdees {
   count: number;
