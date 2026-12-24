@@ -6,5 +6,9 @@ export interface Connexion {
 /** Tokens JWT retournés après une connexion réussie. */
 export interface ReponseConnexion {
   access: string;
-  refresh: string;
+}
+
+/** Réponse contenant le token de protection CSRF. */
+export interface ReponseCsrf {
+  csrfToken: string;
 }
