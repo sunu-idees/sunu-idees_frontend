@@ -23,13 +23,13 @@
     @if (surLeMur() && profil()) {
       <nav
         aria-label="Navigation principale"
-        class="flex items-center justify-center gap-2 sm:order-last sm:w-full lg:order-none lg:w-auto lg:gap-4"
+        class="grid w-full grid-cols-[auto_1fr_auto] items-center gap-3 sm:flex sm:order-last sm:justify-center sm:gap-2 lg:order-none lg:w-auto lg:gap-4"
       >
         <!-- Accueil -->
         <a
           routerLink="/"
           aria-current="page"
-          class="flex items-center justify-center gap-2 rounded-xl bg-indigo-50 px-5 py-3 text-sm font-semibold text-blue-700 transition-colors hover:bg-indigo-100"
+          class="flex items-center justify-center gap-1 sm:gap-2 rounded-xl bg-indigo-50 px-4 py-2 sm:px-5 sm:py-3 text-sm font-semibold text-blue-700 transition-colors hover:bg-indigo-100"
         >
           <!-- Icône maison -->
           <svg
@@ -53,7 +53,7 @@
         <!-- Mes idées -->
         <a
           routerLink="/mes-idees"
-          class="flex items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold text-slate-700 transition-colors hover:bg-indigo-50 hover:text-blue-700"
+          class="flex items-center max-sm:w-fit justify-center gap-1 sm:gap-2 rounded-xl px-2 py-2 sm:px-5 sm:py-3 text-sm font-semibold text-slate-700 transition-colors hover:bg-indigo-50 hover:text-blue-700"
         >
           <!-- Icône ampoule -->
           <svg
@@ -76,6 +76,8 @@
 
           Mes idées
         </a>
+        <!-- Profil visible uniquement sur mobile -->
+        <app-menu-profil class="shrink-0 sm:hidden" [initiales]="initiales()" />
       </nav>
     }
 
@@ -158,7 +160,7 @@
 
         <!-- Menu du profil -->
         @if (surLeMur() && profil()) {
-          <app-menu-profil [initiales]="initiales()" />
+          <app-menu-profil class="hidden sm:block" [initiales]="initiales()" />
         }
       </div>
 
