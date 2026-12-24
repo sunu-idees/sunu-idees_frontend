@@ -1,0 +1,88 @@
+@if (profil(); as utilisateur) {
+  <div class="relative" (keydown.escape)="menuOuvert.set(false); boutonProfil.focus()">
+    <!-- Bouton du profil -->
+    <button
+      #boutonProfil
+      type="button"
+      (click)="basculerMenu()"
+      [attr.aria-expanded]="menuOuvert()"
+      aria-label="Menu du profil"
+      class="flex cursor-pointer items-center gap-2 rounded-full transition-opacity hover:opacity-85 focus-visible:outline-2 focus-visible:outline-blue-600"
+    >
+      <!-- Initiales -->
+      <span
+        class="flex size-10 shrink-0 items-center justify-center rounded-full bg-linear-to-br from-blue-500 to-indigo-700 text-sm font-semibold text-white shadow-sm"
+      >
+        {{ initiales() }}
+      </span>
+
+      <!-- Chevron animé -->
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2.5"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        class="size-5 text-slate-900 transition-transform duration-200"
+        [class.rotate-180]="menuOuvert()"
+        aria-hidden="true"
+      >
+        <path d="m6 9 6 6 6-6" />
+      </svg>
+    </button>
+
+    <!-- Menu déroulant -->
+    @if (menuOuvert()) {
+      <div
+        class="absolute right-0 top-full z-50 mt-3 w-72 max-w-[calc(100vw-2.5rem)] overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-xl shadow-slate-200/70"
+      >
+        <!-- Informations personnelles -->
+        <div class="flex items-center gap-3 border-b border-slate-100 px-5 py-5">
+          <span
+            class="flex size-11 shrink-0 items-center justify-center rounded-full bg-linear-to-br from-blue-500 to-indigo-700 font-semibold text-white"
+          >
+            {{ initiales() }}
+          </span>
+
+          <div class="min-w-0">
+            <p class="truncate font-semibold text-slate-900">
+              {{ utilisateur.first_name }} {{ utilisateur.last_name }}
+            </p>
+
+            <p class="mt-1 truncate text-sm text-slate-500">
+              {{ utilisateur.email }}
+            </p>
+          </div>
+        </div>
+
+        <!-- Déconnexion -->
+        <div class="border-t border-slate-100 p-2">
+          <button
+            type="button"
+            (click)="seDeconnecter()"
+            [disabled]="deconnexionEnCours()"
+            class="flex w-full items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium text-red-600 transition-colors enabled:cursor-pointer enabled:hover:bg-red-50 disabled:cursor-wait disabled:opacity-60"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              class="size-5"
+              aria-hidden="true"
+            >
+              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+              <path d="M16 17l5-5-5-5" />
+              <path d="M21 12H9" />
+            </svg>
+
+            {{ deconnexionEnCours() ? 'Déconnexion...' : 'Se déconnecter' }}
+          </button>
+        </div>
+      </div>
+    }
+  </div>
+}

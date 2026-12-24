@@ -1,6 +1,6 @@
 import { Service, inject, signal, computed } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable, tap, throwError, switchMap } from 'rxjs';
+import { Observable, tap, throwError, switchMap, finalize, of } from 'rxjs';
 import { environment } from '../../environments/environment';
 import { Inscription, ReponseInscription } from '../models/inscription.model';
 import { Connexion, ReponseConnexion } from '../models/connexion.model';
@@ -75,6 +75,28 @@ export class AuthService {
 
     return this.http.get<Profil>(
         `${this.apiUrl}/profile/`
+    );
+    }
+
+    /** Déconnecte l'utilisateur et nettoie la session locale. */
+    deconnecter(): Observable<unknown> {
+    const refresh = this.tokens()?.refresh;
+
+    // Demander au backend de révoquer le refresh token.
+    const requete = refresh
+        ? this.http.post<unknown>(
+            `${this.apiUrl}/logout/`,
+            { refresh },
+            { timeout: 8000 }
+        )
+        : of(null);
+
+    return requete.pipe(
+        finalize(() => {
+        // Supprimer les tokens et le profil en mémoire.
+        this.tokens.set(null);
+        this.profilInterne.set(null);
+        })
     );
     }
 }

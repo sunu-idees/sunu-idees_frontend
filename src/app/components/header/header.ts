@@ -2,10 +2,11 @@ import { Component, inject, signal, computed, OnInit } from '@angular/core';
 import { Router, RouterLink, isActive } from '@angular/router';
 import { CategorieService } from '../../services/categorie';
 import { AuthService } from '../../services/auth';
+import { MenuProfil } from '../menu-profil/menu-profil';
 
 
 @Component({
-  imports: [RouterLink],
+  imports: [RouterLink, MenuProfil],
   selector: 'app-header',
   templateUrl: './header.html',
 })
