@@ -138,23 +138,22 @@ export class IdeeList {
       this.actualisation.update(valeur => valeur + 1);
     }
 
-    /** Actualise la carte après la modification d'une idée. */
+    /** Actualise le mur après la modification d'une idée. */
 protected actualiserIdee(ideeModifiee: Idee): void {
   const categorie = this.categorieService.categorieSelectionnee();
 
-  // Retirer la carte si elle ne correspond plus au filtre actif.
+  // Vérifier si l'idée ne correspond plus au filtre actif.
   if (categorie !== null && ideeModifiee.categorie.id !== categorie) {
-    if (this.idees().some(idee => idee.id === ideeModifiee.id)) {
-      this.idees.update(liste =>
-        liste.filter(idee => idee.id !== ideeModifiee.id)
-      );
 
-      this.totalIdees.update(total => total - 1);
+    // Retirer uniquement une idée présente sur la page actuelle.
+    if (this.idees().some(idee => idee.id === ideeModifiee.id)) {
+      this.retirerIdeeDeLaListe(ideeModifiee.id);
     }
+
     return;
   }
 
-  // Remplacer uniquement l'idée modifiée.
+  // Actualiser uniquement la carte modifiée.
   this.idees.update(liste =>
     liste.map(idee =>
       idee.id === ideeModifiee.id ? ideeModifiee : idee
@@ -171,6 +170,11 @@ protected actualiserIdee(ideeModifiee: Idee): void {
 /** Retire une idée du mur et ajuste la pagination. */
 protected retirerIdeeDuMur(ideeId: number): void {
   this.formulaireIdee()?.quitterEditionSiSupprimee(ideeId);
+    this.retirerIdeeDeLaListe(ideeId);
+}
+
+/** Retire une idée de la liste et ajuste la pagination. */
+private retirerIdeeDeLaListe(ideeId: number): void {
   const page = this.pageActuelle();
   const pageSuivanteExiste = page < this.nombrePages();
 
