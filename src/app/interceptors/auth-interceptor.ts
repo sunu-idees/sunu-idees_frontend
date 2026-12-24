@@ -1,11 +1,17 @@
-import { HttpInterceptorFn } from '@angular/common/http';
+import { HttpInterceptorFn, HttpErrorResponse } from '@angular/common/http';
 import { inject } from '@angular/core';
 import { AuthService } from '../services/auth';
 import { environment } from '../../environments/environment';
+import { Router } from '@angular/router';
+import { catchError, switchMap, throwError } from 'rxjs';
+
 
 export const authInterceptor: HttpInterceptorFn = (req, next) => {
   // Récupérer le service d'authentification.
   const authService = inject(AuthService);
+
+  const router = inject(Router);
+  const profilInitial = authService.profil();
 
   // Récupérer le token d'accès actuel.
   const access = authService.accessToken();
@@ -29,7 +35,67 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
       }
     });
 
-    return next(requeteAuthentifiee);
+    return next(requeteAuthentifiee).pipe(
+
+  catchError((erreur: HttpErrorResponse) => {
+
+    // Traiter uniquement les erreurs d'authentification.
+    if (
+      erreur.status !== 401 ||
+      !profilInitial ||
+      authService.profil() !== profilInitial
+    ) {
+      return throwError(() => erreur);
+    }
+
+    const tokenActuel = authService.accessToken();
+
+    // Réutiliser un token déjà renouvelé par une autre requête.
+    if (tokenActuel && tokenActuel !== access) {
+      return next(req.clone({
+        setHeaders: {
+          Authorization: `Bearer ${tokenActuel}`
+        }
+      }));
+    }
+
+    // Demander un nouveau token d'accès.
+    return authService.renouvelerToken().pipe(
+
+      catchError((erreurRefresh: HttpErrorResponse) => {
+
+        // La session a expiré ou a été révoquée.
+        if (
+          erreurRefresh.status === 401 &&
+          authService.profil() === profilInitial
+        ) {
+          authService.viderSession();
+          router.navigateByUrl('/connexion', {
+            replaceUrl: true
+          });
+        }
+
+        return throwError(() => erreurRefresh);
+      }),
+
+      // Rejouer la requête initiale avec le nouveau token.
+      switchMap((reponse) => {
+
+        if (authService.profil() !== profilInitial) {
+          return throwError(() => erreur);
+        }
+
+        const nouvelleRequete = req.clone({
+          setHeaders: {
+            Authorization: `Bearer ${reponse.access}`
+          }
+        });
+
+        return next(nouvelleRequete);
+      })
+    );
+  })
+);
   }
 
   return next(req);
