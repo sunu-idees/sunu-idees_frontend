@@ -64,7 +64,53 @@
 
     <!-- Colonne droite : mur des idées -->
     <section class="flex min-w-0 flex-col lg:col-span-2">
-      <h1 class="mb-5 text-2xl font-bold leading-none text-blue-600">Mur des Idées</h1>
+      <!-- Titre du mur et filtres d'archivage -->
+<div class="mb-5 flex flex-wrap items-center justify-between gap-4">
+
+  <h1 class="text-2xl font-bold leading-none text-blue-600">
+    Mur des Idées
+  </h1>
+
+  <!-- Filtres réservés aux utilisateurs connectés -->
+  @if (profil()) {
+    <div class="flex items-center gap-2"
+         role="group"
+         aria-label="Filtrer les idées par statut">
+
+      <!-- Bouton Actives -->
+      <button
+        type="button"
+        (click)="afficherArchivees.set(false)"
+        [attr.aria-pressed]="!afficherArchivees()"
+        class="cursor-pointer rounded-xl border px-5 py-2
+               text-sm font-medium shadow-sm
+               transition-all duration-200"
+        [class]="!afficherArchivees()
+          ? 'border-blue-600 bg-blue-600 text-white'
+          : 'border-slate-200 bg-white text-slate-800 hover:bg-blue-50'"
+      >
+        Actives
+      </button>
+
+      <!-- Bouton Archivées -->
+      <button
+        type="button"
+        (click)="afficherArchivees.set(true)"
+        [attr.aria-pressed]="afficherArchivees()"
+        class="cursor-pointer rounded-xl border px-5 py-2
+               text-sm font-medium shadow-sm
+               transition-all duration-200"
+        [class]="afficherArchivees()
+          ? 'border-blue-600 bg-blue-600 text-white'
+          : 'border-slate-200 bg-white text-slate-800 hover:bg-blue-50'"
+      >
+        Archivées
+      </button>
+
+    </div>
+  }
+
+</div>
       <!-- Erreur lors de l'ajout ou du retrait d'un like -->
       @if (erreurLike()) {
         <p
