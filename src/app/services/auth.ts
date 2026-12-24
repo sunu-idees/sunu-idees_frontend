@@ -173,7 +173,7 @@ export class AuthService {
     /** Révoque le refresh token et nettoie la session locale. */
     deconnecter(): Observable<unknown> {
     return this.postAvecCsrf<unknown>('logout').pipe(
-        finalize(() => this.viderSession())
+        tap(() => this.viderSession())
     );
     }
 }

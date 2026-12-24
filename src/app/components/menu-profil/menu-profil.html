@@ -58,6 +58,15 @@
 
         <!-- Déconnexion -->
         <div class="border-t border-slate-100 p-2">
+            <!-- Erreur de déconnexion -->
+@if (erreurDeconnexion()) {
+  <p
+    role="alert"
+    class="mx-2 mb-2 rounded-lg border border-red-100 bg-red-50 px-3 py-2 text-sm text-red-600"
+  >
+    {{ erreurDeconnexion() }}
+  </p>
+}
           <button
             type="button"
             (click)="seDeconnecter()"
@@ -79,7 +88,13 @@
               <path d="M21 12H9" />
             </svg>
 
-            {{ deconnexionEnCours() ? 'Déconnexion...' : 'Se déconnecter' }}
+            {{
+  deconnexionEnCours()
+    ? 'Déconnexion...'
+    : erreurDeconnexion()
+      ? 'Réessayer'
+      : 'Se déconnecter'
+}}
           </button>
         </div>
       </div>
