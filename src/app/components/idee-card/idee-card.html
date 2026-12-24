@@ -1,23 +1,23 @@
 <article
-  class="relative flex h-full min-h-56 flex-col rounded-2xl
-         border p-6 transition-shadow duration-200"
-  [class]="idee().archivee
-    ? 'border-slate-300 bg-slate-200/50'
-    : 'border-slate-100 bg-white shadow-sm hover:shadow-md'"
+  class="relative flex h-full min-h-56 flex-col rounded-2xl border p-6 transition-shadow duration-200"
+  [class]="
+    idee().archivee
+      ? 'border-slate-300 bg-slate-200/50'
+      : 'border-slate-100 bg-white shadow-sm hover:shadow-md'
+  "
 >
   <!-- Catégorie et ancienneté de la publication -->
   <div class="mb-4 flex items-center justify-between gap-3">
     <div class="flex flex-wrap items-center gap-2">
-    <span
-      class="rounded-full px-2.5 py-0.5 text-[11px] leading-4 font-semibold uppercase"
-      [class]="couleurCategorie()"
-    >
-      {{ idee().categorie.nom }}
-    </span>
+      <span
+        class="rounded-full px-2.5 py-0.5 text-[11px] leading-4 font-semibold uppercase"
+        [class]="couleurCategorie()"
+      >
+        {{ idee().categorie.nom }}
+      </span>
       <!-- Badge réservé aux idées archivées -->
       @if (idee().archivee) {
-        <span class="rounded-full bg-slate-200 px-3 py-1
-                    text-xs font-medium text-slate-700">
+        <span class="rounded-full bg-slate-200 px-3 py-1 text-xs font-medium text-slate-700">
           Archivée
         </span>
       }
@@ -30,105 +30,94 @@
 
   <!-- Titre de l'idée -->
   <h3
-    class="mb-2 text-lg font-bold leading-tight
-          wrap-anywhere line-clamp-2"
-    [class]="idee().archivee
-      ? 'text-slate-500 line-through'
-      : 'text-slate-950'"
+    class="mb-2 text-lg font-bold leading-tight wrap-anywhere line-clamp-2"
+    [class]="idee().archivee ? 'text-slate-500 line-through' : 'text-slate-950'"
   >
     {{ idee().titre }}
   </h3>
 
   <!-- Description de l'idée -->
   <p
-    class="grow text-base leading-6 whitespace-pre-line
-          wrap-anywhere line-clamp-3"
-    [class]="idee().archivee
-      ? 'text-slate-500 line-through'
-      : 'text-slate-700'"
+    class="grow text-base leading-6 whitespace-pre-line wrap-anywhere line-clamp-3"
+    [class]="idee().archivee ? 'text-slate-500 line-through' : 'text-slate-700'"
   >
     {{ idee().description }}
   </p>
 
- <!-- Actions de la carte et nombre de likes -->
+  <!-- Actions de la carte et nombre de likes -->
   <div class="mt-5 flex items-center justify-end gap-2">
     <!-- Actions réservées à l'auteur d'une idée active -->
-@if (peutModifier()) {
-  <div class="mr-auto flex items-center gap-3">
-
-    <!-- Bouton Modifier -->
-    <button
-      type="button"
-      (click)="modificationDemandee.emit(idee())"
-      [attr.aria-label]="'Modifier l’idée : ' + idee().titre"
-      title="Modifier cette idée"
-      class="relative z-10 flex size-10 cursor-pointer
-             items-center justify-center rounded-lg
-             text-amber-500 transition-all duration-200
-             hover:scale-110 hover:bg-amber-50
-             hover:text-amber-600 active:scale-95
-             focus-visible:outline-2
-             focus-visible:outline-amber-500"
-    >
-      <svg
-        xmlns="http://www.w3.org/2000/svg"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="2.2"
-        stroke-linecap="round"
-        stroke-linejoin="round"
-        class="size-6"
-        aria-hidden="true"
+    @if (peutModifier()) {
+      <div
+        class="mr-auto flex flex-wrap items-center"
+        [class]="modePersonnel() ? 'gap-3 lg:gap-8' : 'gap-3'"
       >
-        <path
-          d="M12 3H5a2 2 0 0 0-2 2v14
+        <!-- Bouton Modifier -->
+        <button
+          type="button"
+          (click)="modificationDemandee.emit(idee())"
+          [attr.aria-label]="'Modifier l\'idée : ' + idee().titre"
+          title="Modifier cette idée"
+          class="relative z-10 flex h-10 min-w-10 gap-2 px-1 cursor-pointer items-center justify-center rounded-lg text-amber-500 transition-all duration-200 hover:scale-110 hover:bg-amber-50 hover:text-amber-600 active:scale-95 focus-visible:outline-2 focus-visible:outline-amber-500"
+        >
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            class="size-6"
+            aria-hidden="true"
+          >
+            <path
+              d="M12 3H5a2 2 0 0 0-2 2v14
              a2 2 0 0 0 2 2h14
              a2 2 0 0 0 2-2v-7"
-        />
+            />
 
-        <path
-          d="M18.375 2.625a2.121 2.121 0 0 1 3 3
+            <path
+              d="M18.375 2.625a2.121 2.121 0 0 1 3 3
              L11 16l-4 1 1-4Z"
-        />
+            />
 
-        <path d="m15 6 3 3" />
-      </svg>
-    </button>
-    <!-- Bouton Supprimer -->
-<button
-  type="button"
-  (click)="suppressionDemandee.emit(idee())"
-  [attr.aria-label]="'Supprimer l’idée : ' + idee().titre"
-  title="Supprimer cette idée"
-  class="relative z-10 flex size-10 cursor-pointer
-         items-center justify-center rounded-lg
-         text-red-600 transition-all duration-200
-         hover:scale-110 hover:bg-red-50
-         hover:text-red-700 active:scale-95
-         focus-visible:outline-2
-         focus-visible:outline-red-500"
->
-  <svg
-    xmlns="http://www.w3.org/2000/svg"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    stroke-width="2.2"
-    stroke-linecap="round"
-    stroke-linejoin="round"
-    class="size-6"
-    aria-hidden="true"
-  >
-    <path d="M3 6h18" />
-    <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2" />
-    <path d="M5 6l1 14a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2l1-14" />
-    <path d="M10 10v8M14 10v8" />
-  </svg>
-</button>
-
-  </div>
-}
+            <path d="m15 6 3 3" />
+          </svg>
+          @if (modePersonnel()) {
+            <span class="text-base font-normal text-slate-800"> Modifier </span>
+          }
+        </button>
+        <!-- Bouton Supprimer -->
+        <button
+          type="button"
+          (click)="suppressionDemandee.emit(idee())"
+          [attr.aria-label]="'Supprimer l\'idée : ' + idee().titre"
+          title="Supprimer cette idée"
+          class="relative z-10 flex h-10 min-w-10 gap-2 px-1 cursor-pointer items-center justify-center rounded-lg text-red-600 transition-all duration-200 hover:scale-110 hover:bg-red-50 hover:text-red-700 active:scale-95 focus-visible:outline-2 focus-visible:outline-red-500"
+        >
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            class="size-6"
+            aria-hidden="true"
+          >
+            <path d="M3 6h18" />
+            <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2" />
+            <path d="M5 6l1 14a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2l1-14" />
+            <path d="M10 10v8M14 10v8" />
+          </svg>
+          @if (modePersonnel()) {
+            <span class="text-base font-normal text-slate-800"> Supprimer </span>
+          }
+        </button>
+      </div>
+    }
     <button
       type="button"
       (click)="likeDemande.emit(idee())"
@@ -136,48 +125,43 @@
       [attr.aria-pressed]="idee().a_like"
       [attr.aria-label]="'J\'aime cette idée : ' + idee().titre"
       [class.opacity-50]="likeEnCours()"
-      class="relative z-10 flex min-h-10 items-center gap-2
-            rounded-lg px-1 transition-all duration-200
-            enabled:cursor-pointer enabled:hover:scale-110
-            enabled:active:scale-95 disabled:cursor-default
-            focus-visible:outline-2 focus-visible:outline-blue-600"
+      class="relative z-10 flex min-h-10 items-center gap-2 rounded-lg px-1 transition-all duration-200 enabled:cursor-pointer enabled:hover:scale-110 enabled:active:scale-95 disabled:cursor-default focus-visible:outline-2 focus-visible:outline-blue-600"
     >
-    <svg
-      xmlns="http://www.w3.org/2000/svg"
-      viewBox="0 0 24 24"
-      [attr.fill]="!idee().archivee && (idee().a_like || !connecte())
-  ? 'currentColor' : 'none'"
-      stroke="currentColor"
-      stroke-width="1.7"
-      stroke-linecap="round"
-      stroke-linejoin="round"
-      [class.text-blue-600]="!idee().archivee"
-      [class.text-slate-400]="idee().archivee"
-      class="size-6 transition-colors duration-200"
-      aria-hidden="true"
-    >
-      <path
-        d="M2 10h4v12H2a1 1 0 0 1-1-1V11a1 1 0 0 1 1-1Z
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        viewBox="0 0 24 24"
+        [attr.fill]="!idee().archivee && (idee().a_like || !connecte()) ? 'currentColor' : 'none'"
+        stroke="currentColor"
+        stroke-width="1.7"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        [class.text-blue-600]="!idee().archivee"
+        [class.text-slate-400]="idee().archivee"
+        class="size-6 transition-colors duration-200"
+        aria-hidden="true"
+      >
+        <path
+          d="M2 10h4v12H2a1 1 0 0 1-1-1V11a1 1 0 0 1 1-1Z
            M8 10l4-5c.5-.7.8-1.5.8-2.4V2a1 1 0 0 1 1-1
            3.2 3.2 0 0 1 3.2 3.2V5l-1 4h4.5
            a2.5 2.5 0 0 1 2.4 3.2l-2.2 7.5
            A3.2 3.2 0 0 1 17.6 22H8V10Z"
-      />
-    </svg>
+        />
+      </svg>
 
-    <span
-      class="text-lg font-bold transition-colors"
-      [class.text-blue-600]="idee().a_like && !idee().archivee"
-      [class.text-slate-700]="!idee().a_like && !idee().archivee"
-      [class.text-slate-400]="idee().archivee"
-    >
-      {{ idee().nombre_likes }}
-      @if (idee().archivee) {
-        <span class="text-base font-normal">J'aime</span>
-      } @else {
-        <span class="sr-only">J'aime</span>
-      }
-    </span>
+      <span
+        class="text-lg font-bold transition-colors"
+        [class.text-blue-600]="idee().a_like && !idee().archivee"
+        [class.text-slate-700]="!idee().a_like && !idee().archivee"
+        [class.text-slate-400]="idee().archivee"
+      >
+        {{ idee().nombre_likes }}
+        @if (idee().archivee) {
+          <span class="text-base font-normal">J'aime</span>
+        } @else {
+          <span class="sr-only">J'aime</span>
+        }
+      </span>
     </button>
   </div>
 

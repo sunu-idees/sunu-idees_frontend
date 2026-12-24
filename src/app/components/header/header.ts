@@ -24,6 +24,11 @@ export class Header implements OnInit {
     paths: 'exact'
   });
 
+  // Vérifie si l'utilisateur consulte son espace personnel.
+  protected readonly surMesIdees = isActive('/mes-idees', this.router, {
+    paths: 'exact'
+  });
+
   // Liste réactive des catégories récupérées depuis le backend.
   protected readonly categories = this.categorieService.categories;
 

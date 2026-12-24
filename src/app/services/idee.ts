@@ -32,6 +32,25 @@ export class IdeeService {
         return this.http.get<PaginationIdees>(this.apiUrl, { params });
     }
 
+    /** Récupère les idées de l'utilisateur connecté. */
+    getMesIdees(
+    page: number = 1,
+    archivee: boolean | null = null
+    ): Observable<PaginationIdees> {
+
+    let params = new HttpParams().set('page', page);
+
+    // Ajouter le filtre uniquement pour les idées actives ou archivées.
+    if (archivee !== null) {
+        params = params.set('archivee', archivee);
+    }
+
+    return this.http.get<PaginationIdees>(
+        `${environment.apiUrl}/mes-idees/`,
+        { params }
+    );
+    }
+
     /** Publie une nouvelle idée avec une catégorie manuelle ou automatique. */
     creerIdee(donnees: CreationIdee): Observable<Idee> {
     return this.http.post<Idee>(this.apiUrl, donnees);

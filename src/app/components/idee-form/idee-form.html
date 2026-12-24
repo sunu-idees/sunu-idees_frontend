@@ -1,39 +1,46 @@
 <!-- Formulaire de publication d'une idée -->
 <aside class="rounded-2xl border border-slate-100 bg-white p-5 shadow-sm sm:p-6">
   <!-- Présentation -->
-  <h2 class="text-xl font-bold text-blue-600">{{ ideeEnEdition() ? 'Modifier mon idée' : 'Nouvelle Idée' }}</h2>
+  <h2 class="text-xl font-bold text-blue-600">
+    {{ ideeEnEdition() ? 'Modifier mon idée' : 'Nouvelle Idée' }}
+  </h2>
 
   <p class="mt-2 text-sm leading-5 text-slate-600">
-    {{ ideeEnEdition()
-    ? 'Modifiez les informations de votre idée.'
-    : 'Partagez votre suggestion anonymement avec la communauté.'
+    {{
+      ideeEnEdition()
+        ? 'Modifiez les informations de votre idée.'
+        : 'Partagez votre suggestion anonymement avec la communauté.'
     }}
   </p>
 
   <!-- Confirmation de publication -->
-    @if (succes()) {
+  @if (succes()) {
     <p
-        role="status"
-        class="mt-3 rounded-lg border border-green-200
-            bg-green-50 px-3 py-2 text-sm text-green-700"
+      role="status"
+      class="mt-3 rounded-lg border border-green-200 bg-green-50 px-3 py-2 text-sm text-green-700"
     >
-        {{ succes() }}
+      {{ succes() }}
     </p>
-    }
+  }
 
-    <!-- Erreur de publication -->
-    @if (erreur()) {
+  <!-- Erreur de publication -->
+  @if (erreur()) {
     <p
-        role="alert"
-        class="mt-3 rounded-lg border border-red-200
-            bg-red-50 px-3 py-2 text-sm text-red-700"
+      role="alert"
+      class="mt-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700"
     >
-        {{ erreur() }}
+      {{ erreur() }}
     </p>
-    }
+  }
 
   <!-- Formulaire réactif -->
-  <form [formGroup]="ideeForm" #form="ngForm" (ngSubmit)="soumettre(form)" class="mt-6 space-y-5" novalidate>
+  <form
+    [formGroup]="ideeForm"
+    #form="ngForm"
+    (ngSubmit)="soumettre(form)"
+    class="mt-6 space-y-5"
+    novalidate
+  >
     <!-- Titre de l'idée -->
     <div>
       <label for="titre-idee" class="mb-2 block text-xs font-bold text-slate-700 uppercase">
@@ -75,8 +82,8 @@
         class="h-11 w-full cursor-pointer rounded-lg border border-slate-300 bg-slate-50 px-3 text-sm text-slate-900 outline-none transition-colors focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
       >
         <!-- Classification automatique par l'IA -->
-         @if (!ideeEnEdition()) {
-        <option [ngValue]="null">Détection automatique (IA)</option>
+        @if (!ideeEnEdition()) {
+          <option [ngValue]="null">Détection automatique (IA)</option>
         }
 
         <!-- Catégories provenant du backend -->
@@ -118,7 +125,7 @@
 
     <!-- Bouton de publication -->
     <button
-      type="submit" 
+      type="submit"
       [disabled]="chargement()"
       class="flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-linear-to-r from-blue-600 to-indigo-700 px-4 font-semibold text-white shadow-sm transition-all duration-200 hover:brightness-110 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60"
     >
@@ -134,23 +141,20 @@
       </svg>
 
       @if (chargement()) {
-            {{ ideeEnEdition() ? 'Enregistrement...' : 'Publication en cours...' }}
-            } @else {
-            {{ ideeEnEdition() ? 'Enregistrer' : "Soumettre l'idée" }}
-            }
+        {{ ideeEnEdition() ? 'Enregistrement...' : 'Publication en cours...' }}
+      } @else {
+        {{ ideeEnEdition() ? 'Enregistrer' : "Soumettre l'idée" }}
+      }
     </button>
     @if (ideeEnEdition()) {
-  <button
-    type="button"
-    (click)="annulerModification(form)"
-    [disabled]="chargement()"
-    class="h-11 w-full cursor-pointer rounded-xl
-           border border-slate-300 bg-white
-           font-semibold text-slate-700
-           transition-colors hover:bg-slate-100"
-  >
-    Annuler
-  </button>
-}
+      <button
+        type="button"
+        (click)="annulerModification(form)"
+        [disabled]="chargement()"
+        class="h-11 w-full cursor-pointer rounded-xl border border-slate-300 bg-white font-semibold text-slate-700 transition-colors hover:bg-slate-100"
+      >
+        Annuler
+      </button>
+    }
   </form>
 </aside>

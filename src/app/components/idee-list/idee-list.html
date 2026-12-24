@@ -2,10 +2,7 @@
   <div class="mx-auto grid max-w-[1104px] grid-cols-1 gap-8 lg:grid-cols-3 items-start">
     <!-- Formulaire réservé aux utilisateurs connectés -->
     @if (profil()) {
-      <app-idee-form
-        (ideeCreee)="actualiserMur()"
-        (ideeModifiee)="actualiserIdee($event)"
-      />
+      <app-idee-form (ideeCreee)="actualiserMur()" (ideeModifiee)="actualiserIdee($event)" />
     } @else {
       <!-- Colonne gauche : invitation à participer -->
       <aside class="rounded-2xl border border-slate-100 bg-white p-7 text-center shadow-sm">
@@ -65,58 +62,53 @@
     <!-- Colonne droite : mur des idées -->
     <section class="flex min-w-0 flex-col lg:col-span-2">
       <!-- Titre du mur et filtres d'archivage -->
-<div class="mb-5 flex flex-wrap items-center justify-between gap-4">
+      <div class="mb-5 flex flex-wrap items-center justify-between gap-4">
+        <h1 class="text-2xl font-bold leading-none text-blue-600">Mur des Idées</h1>
 
-  <h1 class="text-2xl font-bold leading-none text-blue-600">
-    Mur des Idées
-  </h1>
+        <!-- Filtres réservés aux utilisateurs connectés -->
+        @if (profil()) {
+          <div
+            class="flex items-center gap-2"
+            role="group"
+            aria-label="Filtrer les idées par statut"
+          >
+            <!-- Bouton Actives -->
+            <button
+              type="button"
+              (click)="afficherArchivees.set(false)"
+              [attr.aria-pressed]="!afficherArchivees()"
+              class="cursor-pointer rounded-xl border px-5 py-2 text-sm font-medium shadow-sm transition-all duration-200"
+              [class]="
+                !afficherArchivees()
+                  ? 'border-blue-600 bg-blue-600 text-white'
+                  : 'border-slate-200 bg-white text-slate-800 hover:bg-blue-50'
+              "
+            >
+              Actives
+            </button>
 
-  <!-- Filtres réservés aux utilisateurs connectés -->
-  @if (profil()) {
-    <div class="flex items-center gap-2"
-         role="group"
-         aria-label="Filtrer les idées par statut">
-
-      <!-- Bouton Actives -->
-      <button
-        type="button"
-        (click)="afficherArchivees.set(false)"
-        [attr.aria-pressed]="!afficherArchivees()"
-        class="cursor-pointer rounded-xl border px-5 py-2
-               text-sm font-medium shadow-sm
-               transition-all duration-200"
-        [class]="!afficherArchivees()
-          ? 'border-blue-600 bg-blue-600 text-white'
-          : 'border-slate-200 bg-white text-slate-800 hover:bg-blue-50'"
-      >
-        Actives
-      </button>
-
-      <!-- Bouton Archivées -->
-      <button
-        type="button"
-        (click)="afficherArchivees.set(true)"
-        [attr.aria-pressed]="afficherArchivees()"
-        class="cursor-pointer rounded-xl border px-5 py-2
-               text-sm font-medium shadow-sm
-               transition-all duration-200"
-        [class]="afficherArchivees()
-          ? 'border-blue-600 bg-blue-600 text-white'
-          : 'border-slate-200 bg-white text-slate-800 hover:bg-blue-50'"
-      >
-        Archivées
-      </button>
-
-    </div>
-  }
-
-</div>
+            <!-- Bouton Archivées -->
+            <button
+              type="button"
+              (click)="afficherArchivees.set(true)"
+              [attr.aria-pressed]="afficherArchivees()"
+              class="cursor-pointer rounded-xl border px-5 py-2 text-sm font-medium shadow-sm transition-all duration-200"
+              [class]="
+                afficherArchivees()
+                  ? 'border-blue-600 bg-blue-600 text-white'
+                  : 'border-slate-200 bg-white text-slate-800 hover:bg-blue-50'
+              "
+            >
+              Archivées
+            </button>
+          </div>
+        }
+      </div>
       <!-- Erreur lors de l'ajout ou du retrait d'un like -->
       @if (erreurLike()) {
         <p
           role="alert"
-          class="mb-4 rounded-lg border border-red-200
-                bg-red-50 px-4 py-3 text-sm text-red-700"
+          class="mb-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
         >
           {{ erreurLike() }}
         </p>
@@ -138,14 +130,15 @@
       @else {
         <div class="grid grid-cols-1 gap-5 md:grid-cols-2">
           @for (publication of idees(); track publication.id) {
-            <app-idee-card 
-            [idee]="publication" 
-            [connecte]="profil() !== null" 
-            [likeEnCours]="likesEnCours().includes(publication.id)"
-            (likeDemande)="basculerLike($event)" 
-            (modificationDemandee)="formulaireIdee()?.preparerModification($event)" 
-            (suppressionDemandee)="ouvrirSuppression($event, modaleSuppression)" 
-            (consulter)="ouvrirModale($event, modaleIdee)" />
+            <app-idee-card
+              [idee]="publication"
+              [connecte]="profil() !== null"
+              [likeEnCours]="likesEnCours().includes(publication.id)"
+              (likeDemande)="basculerLike($event)"
+              (modificationDemandee)="formulaireIdee()?.preparerModification($event)"
+              (suppressionDemandee)="suppression.ouvrir($event)"
+              (consulter)="erreurLike.set(''); consultation.ouvrir($event)"
+            />
           } @empty {
             <p class="col-span-full py-10 text-center text-slate-500">
               Aucune idée disponible pour le moment.
@@ -153,322 +146,26 @@
           }
         </div>
       }
-
-      <!-- Pagination du mur des idées -->
-      @if (nombrePages() > 1) {
-        <nav
-          aria-label="Pagination des idées"
-          class="mt-5 flex flex-wrap items-center justify-center gap-3"
-        >
-          <!-- Page précédente -->
-          <button
-            type="button"
-            aria-label="Page précédente"
-            (click)="changerPage(pageActuelle() - 1)"
-            [disabled]="pageActuelle() === 1 || chargement()"
-            class="flex size-10 cursor-pointer items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-900 shadow-sm transition-colors hover:bg-blue-50 disabled:cursor-not-allowed disabled:opacity-40"
-          >
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              width="20"
-              height="20"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2.5"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              aria-hidden="true"
-            >
-              <path d="m15 18-6-6 6-6" />
-            </svg>
-          </button>
-
-          <!-- Numéros de page -->
-          @for (page of pages(); track page) {
-            <button
-              type="button"
-              (click)="changerPage(page)"
-              [disabled]="chargement()"
-              [attr.aria-current]="page === pageActuelle() ? 'page' : null"
-              [attr.aria-label]="'Page ' + page"
-              class="flex size-10 cursor-pointer items-center justify-center rounded-lg border text-base font-semibold shadow-sm transition-colors disabled:cursor-wait"
-              [class]="
-                page === pageActuelle()
-                  ? 'border-blue-600 bg-blue-600 text-white'
-                  : 'border-slate-200 bg-white text-slate-800 hover:bg-blue-50'
-              "
-            >
-              {{ page }}
-            </button>
-          }
-
-          <!-- Page suivante -->
-          <button
-            type="button"
-            aria-label="Page suivante"
-            (click)="changerPage(pageActuelle() + 1)"
-            [disabled]="pageActuelle() === nombrePages() || chargement()"
-            class="flex size-10 cursor-pointer items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-900 shadow-sm transition-colors hover:bg-blue-50 disabled:cursor-not-allowed disabled:opacity-40"
-          >
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              width="20"
-              height="20"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2.5"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              aria-hidden="true"
-            >
-              <path d="m9 18 6-6-6-6" />
-            </svg>
-          </button>
-        </nav>
-      }
+      <!-- Pagination du mur -->
+      <app-pagination
+        [pageActuelle]="pageActuelle()"
+        [nombrePages]="nombrePages()"
+        [chargement]="chargement()"
+        (pageDemandee)="changerPage($event)"
+      />
     </section>
   </div>
 </main>
 
-<!-- Modale de consultation d'une idée -->
-<dialog
-  #modaleIdee
-  aria-label="Détail de l'idée"
-  (close)="ideeSelectionneeId.set(null)"
-  class="m-auto max-h-[85dvh] w-11/12 max-w-lg overflow-y-auto rounded-2xl bg-white p-6 shadow-xl backdrop:bg-black/40 backdrop:backdrop-blur-sm sm:p-8"
->
-  <!-- Bouton de fermeture -->
-  <button
-    type="button"
-    aria-label="Fermer la fenêtre"
-    (click)="modaleIdee.close()"
-    class="absolute top-5 right-5 flex size-9 cursor-pointer items-center justify-center rounded-full bg-slate-100 text-slate-500 transition-colors hover:bg-slate-200"
-  >
-    <svg
-      xmlns="http://www.w3.org/2000/svg"
-      width="20"
-      height="20"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      stroke-width="2"
-      stroke-linecap="round"
-    >
-      <path d="M18 6 6 18" />
-      <path d="M6 6l12 12" />
-    </svg>
-  </button>
+<!-- Modale réutilisable de consultation -->
+<app-modale-idee
+  #consultation
+  [idees]="idees()"
+  [likesAutorises]="profil() !== null"
+  [likesEnCours]="likesEnCours()"
+  [erreurLike]="erreurLike()"
+  (likeDemande)="basculerLike($event)"
+/>
 
-  @if (ideeSelectionnee(); as idee) {
-    <!-- Catégorie -->
-    <div class="mb-5 pr-10">
-      <span
-        class="inline-block rounded-full px-2.5 py-0.5 text-[11px] leading-4 font-semibold uppercase"
-        [class]="couleurCategorie()"
-      >
-        {{ idee.categorie.nom }}
-      </span>
-    </div>
-
-    <!-- Titre complet -->
-    <h2 class="mb-4 text-xl font-bold text-slate-950 wrap-anywhere">
-      {{ idee.titre }}
-    </h2>
-
-    <!-- Description complète -->
-    <p class="leading-7 text-slate-700 whitespace-pre-line wrap-anywhere">
-      {{ idee.description }}
-    </p>
-    <!-- Erreur lors de la modification du like -->
-    @if (erreurLike()) {
-      <p
-        role="alert"
-        class="mt-4 rounded-lg border border-red-200
-              bg-red-50 px-4 py-3 text-sm text-red-700"
-      >
-        {{ erreurLike() }}
-      </p>
-    }
-    <!-- Pied de la modale -->
-    <div class="mt-8 flex items-center justify-between border-t border-slate-100 pt-5">
-     <!-- Gestion des likes dans la modale -->
-  <button
-    type="button"
-    (click)="basculerLike(idee)"
-    [disabled]="!profil() || idee.archivee || likesEnCours().includes(idee.id)"
-    [attr.aria-pressed]="idee.a_like"
-    aria-label="J'aime cette idée"
-    [class.opacity-50]="likesEnCours().includes(idee.id)"
-    class="flex items-center gap-2 rounded-lg py-2
-          font-semibold transition-all duration-200
-          enabled:cursor-pointer enabled:hover:scale-105
-          enabled:active:scale-95 disabled:cursor-default
-          focus-visible:outline-2 focus-visible:outline-blue-600"
-  >
-    <!-- Icône pouce -->
-    <svg
-      xmlns="http://www.w3.org/2000/svg"
-      viewBox="0 0 24 24"
-      [attr.fill]="idee.a_like || !profil() ? 'currentColor' : 'none'"
-      stroke="currentColor"
-      stroke-width="1.7"
-      stroke-linecap="round"
-      stroke-linejoin="round"
-      [class.text-blue-600]="!idee.archivee"
-      [class.text-slate-400]="idee.archivee"
-      class="size-6 transition-colors duration-200"
-      aria-hidden="true"
-    >
-      <path
-        d="M2 10h4v12H2a1 1 0 0 1-1-1V11a1 1 0 0 1 1-1Z
-          M8 10l4-5c.5-.7.8-1.5.8-2.4V2a1 1 0 0 1 1-1
-          3.2 3.2 0 0 1 3.2 3.2V5l-1 4h4.5
-          a2.5 2.5 0 0 1 2.4 3.2l-2.2 7.5
-          A3.2 3.2 0 0 1 17.6 22H8V10Z"
-      />
-    </svg>
-
-    <!-- Compteur de likes -->
-    <span
-      class="text-base font-semibold"
-      [class.text-blue-600]="idee.a_like && !idee.archivee"
-      [class.text-slate-700]="!idee.a_like && !idee.archivee"
-      [class.text-slate-400]="idee.archivee"
-      aria-live="polite"
-    >
-      {{ idee.nombre_likes }} J'aime
-    </span>
-  </button>
-
-      <button
-        type="button"
-        (click)="modaleIdee.close()"
-        class="cursor-pointer rounded-xl bg-linear-to-r from-blue-500 to-indigo-600 px-6 py-2.5 text-sm font-semibold text-white transition-opacity hover:opacity-90"
-      >
-        Fermer
-      </button>
-    </div>
-  }
-</dialog>
-
-<!-- Modale de confirmation de suppression -->
-<dialog
-  #modaleSuppression
-  aria-labelledby="titre-suppression"
-  aria-describedby="description-suppression"
-  (close)="ideeASupprimer.set(null)"
-  (cancel)="suppressionEnCours() && $event.preventDefault()"
-  class="m-auto max-h-[90dvh] w-11/12 max-w-md
-         overflow-y-auto rounded-2xl bg-white p-6
-         shadow-2xl backdrop:bg-black/40
-         backdrop:backdrop-blur-sm sm:p-8"
->
-  <!-- Bouton de fermeture -->
-  <button
-    type="button"
-    aria-label="Fermer la fenêtre"
-    (click)="modaleSuppression.close()"
-    [disabled]="suppressionEnCours()"
-    class="absolute top-5 right-5 flex size-9
-           cursor-pointer items-center justify-center
-           rounded-full bg-slate-100 text-slate-500
-           transition-colors hover:bg-slate-200"
-  >
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      stroke-width="2"
-      stroke-linecap="round"
-      class="size-5"
-      aria-hidden="true"
-    >
-      <path d="M18 6 6 18M6 6l12 12" />
-    </svg>
-  </button>
-
-  <!-- Icône de suppression -->
-  <div class="mx-auto mb-5 flex size-16 items-center
-              justify-center rounded-full bg-red-50">
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      stroke-width="2"
-      stroke-linecap="round"
-      stroke-linejoin="round"
-      class="size-8 text-red-600"
-      aria-hidden="true"
-    >
-      <path d="M3 6h18" />
-      <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2" />
-      <path d="M5 6l1 14a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2l1-14" />
-      <path d="M10 10v8M14 10v8" />
-    </svg>
-  </div>
-
-  <!-- Titre -->
-  <h2
-    id="titre-suppression"
-    class="mb-3 text-center text-2xl font-bold text-slate-950"
-  >
-    Supprimer cette idée ?
-  </h2>
-
-  <!-- Message de confirmation -->
-  <p
-    id="description-suppression"
-    class="text-center leading-7 text-slate-600"
-  >
-    Êtes-vous sûre de vouloir supprimer l’idée
-    <strong class="wrap-anywhere text-slate-900">
-      « {{ ideeASupprimer()?.titre }} »
-    </strong> ?
-  </p>
-
-  <p class="mt-3 text-center text-sm font-medium text-red-600">
-    Cette action est irréversible.
-  </p>
-
-  <!-- Message d'erreur -->
-  @if (erreurSuppression()) {
-    <p
-      role="alert"
-      class="mt-4 rounded-lg border border-red-200
-             bg-red-50 px-4 py-3 text-sm text-red-700"
-    >
-      {{ erreurSuppression() }}
-    </p>
-  }
-
-  <!-- Boutons d'action -->
-  <div class="mt-7 flex gap-3 border-t border-slate-100 pt-5">
-    <button
-      type="button"
-      autofocus
-      (click)="modaleSuppression.close()"
-      [disabled]="suppressionEnCours()"
-      class="flex-1 cursor-pointer rounded-xl
-             border border-slate-200 bg-white py-3
-             font-semibold text-slate-700 transition-colors
-             hover:bg-slate-100 disabled:opacity-50"
-    >
-      Annuler
-    </button>
-
-    <button
-      type="button"
-      (click)="confirmerSuppression(modaleSuppression)"
-[disabled]="suppressionEnCours()"
-      class="flex-1 rounded-xl bg-red-600 py-3
-             font-semibold text-white transition-colors
-             enabled:cursor-pointer enabled:hover:bg-red-700
-             disabled:opacity-60"
-    >
-      {{ suppressionEnCours() ? 'Suppression...' : 'Supprimer' }}
-    </button>
-  </div>
-</dialog>
-
+<!-- Modale de suppression réutilisable -->
+<app-modale-suppression #suppression (ideeSupprimee)="retirerIdeeDuMur($event)" />

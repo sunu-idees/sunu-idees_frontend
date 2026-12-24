@@ -1,4 +1,4 @@
-import { Component, inject, signal, output, viewChild } from '@angular/core';
+import { Component, inject, signal, output, viewChild, computed } from '@angular/core';
 import {
   ReactiveFormsModule,
   FormGroup,
@@ -32,6 +32,11 @@ export class IdeeForm {
 
   // Idée actuellement en cours de modification.
   protected readonly ideeEnEdition = signal<Idee | null>(null);
+
+  // Indique au parent si le formulaire est en mode modification.
+  readonly enModification = computed(() =>
+    this.ideeEnEdition() !== null
+  );
 
   // Informer le parent après une modification réussie.
   readonly ideeModifiee = output<Idee>();
@@ -95,7 +100,9 @@ preparerModification(idee: Idee): void {
   });
 
   // Ramener l'utilisateur vers le formulaire, notamment sur mobile.
-  document.getElementById('titre-idee')?.focus();
+    requestAnimationFrame(() => {
+    document.getElementById('titre-idee')?.focus();
+  });
 }
 
   /** Quitte le mode modification et restaure le brouillon. */

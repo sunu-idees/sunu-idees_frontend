@@ -1,1 +1,154 @@
-<p>mes-idees works!</p>
+<main class="px-5 py-6">
+  <div class="mx-auto w-full max-w-[1440px] md:w-[92%]">
+    <!-- Titre de la page -->
+    <h1 class="mb-6 text-3xl font-bold text-blue-600">Mes idées</h1>
+
+    <!-- Onglets de filtrage -->
+    <div
+      class="mb-7 grid max-w-[540px] grid-cols-3 gap-2 sm:gap-3"
+      role="group"
+      aria-label="Filtrer mes idées"
+    >
+      <!-- Toutes les idées -->
+      <button
+        type="button"
+        (click)="changerFiltre(null)"
+        [attr.aria-pressed]="filtreActif() === null"
+        [disabled]="chargement()"
+        class="cursor-pointer rounded-xl border py-2 text-sm font-medium shadow-sm transition-all duration-200 sm:text-base"
+        [class]="
+          filtreActif() === null
+            ? 'border-transparent bg-linear-to-r from-blue-500 to-indigo-600 text-white'
+            : 'border-slate-200 bg-white text-slate-900 hover:bg-blue-50'
+        "
+      >
+        Toutes ({{ totalIdees() }})
+      </button>
+
+      <!-- Idées actives -->
+      <button
+        type="button"
+        (click)="changerFiltre(false)"
+        [attr.aria-pressed]="filtreActif() === false"
+        [disabled]="chargement()"
+        class="cursor-pointer rounded-xl border py-2 text-sm font-medium shadow-sm transition-all duration-200 sm:text-base"
+        [class]="
+          filtreActif() === false
+            ? 'border-transparent bg-linear-to-r from-blue-500 to-indigo-600 text-white'
+            : 'border-slate-200 bg-white text-slate-900 hover:bg-blue-50'
+        "
+      >
+        Actives ({{ totalActives() }})
+      </button>
+
+      <!-- Idées archivées -->
+      <button
+        type="button"
+        (click)="changerFiltre(true)"
+        [attr.aria-pressed]="filtreActif() === true"
+        [disabled]="chargement()"
+        class="cursor-pointer rounded-xl border py-2 text-sm font-medium shadow-sm transition-all duration-200 sm:text-base"
+        [class]="
+          filtreActif() === true
+            ? 'border-transparent bg-linear-to-r from-blue-500 to-indigo-600 text-white'
+            : 'border-slate-200 bg-white text-slate-900 hover:bg-blue-50'
+        "
+      >
+        Archivées ({{ totalArchivees() }})
+      </button>
+    </div>
+
+    @if (erreurLike()) {
+      <p
+        role="alert"
+        class="mb-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
+      >
+        {{ erreurLike() }}
+      </p>
+    }
+
+    <!-- Formulaire de modification et liste des idées -->
+    <div class="flex flex-col items-start gap-5 lg:flex-row">
+      <!-- Formulaire visible uniquement pendant la modification -->
+      <app-idee-form
+        #edition
+        [class.hidden]="!edition.enModification()"
+        class="w-full lg:w-1/3"
+        (ideeModifiee)="actualiserIdee($event)"
+      />
+
+      <!-- Colonne contenant les cartes -->
+      <div class="w-full min-w-0 lg:flex-1">
+        <!-- État de chargement -->
+        @if (chargement()) {
+          <p class="py-12 text-center text-slate-500">Chargement de vos idées...</p>
+        }
+
+        <!-- Gestion des erreurs -->
+        @else if (erreur()) {
+          <p
+            role="alert"
+            class="rounded-xl border border-red-200 bg-red-50 p-4 text-center text-red-700"
+          >
+            {{ erreur() }}
+          </p>
+        }
+
+        <!-- Liste des idées personnelles -->
+        @else {
+          <div class="grid grid-cols-1 gap-5 md:grid-cols-2">
+            @for (publication of idees(); track publication.id) {
+              <app-idee-card
+                [idee]="publication"
+                [likeEnCours]="likesEnCours().includes(publication.id)"
+                (likeDemande)="basculerLike($event)"
+                [connecte]="profil() !== null"
+                [modePersonnel]="true"
+                (consulter)="erreurLike.set(''); consultation.ouvrir($event)"
+                (modificationDemandee)="edition.preparerModification($event)"
+                (suppressionDemandee)="suppression.ouvrir($event)"
+              />
+            } @empty {
+              <div
+                class="col-span-full rounded-2xl border border-slate-100 bg-white py-14 text-center shadow-sm"
+              >
+                <p class="text-slate-500">
+                  @if (filtreActif() === null) {
+                    Vous n'avez pas encore publié d'idée.
+                  } @else if (filtreActif() === false) {
+                    Vous n'avez aucune idée active.
+                  } @else {
+                    Vous n'avez aucune idée archivée.
+                  }
+                </p>
+              </div>
+            }
+          </div>
+          <!-- Pagination des idées personnelles -->
+          <app-pagination
+            [pageActuelle]="pageActuelle()"
+            [nombrePages]="nombrePages()"
+            [chargement]="chargement()"
+            (pageDemandee)="changerPage($event)"
+          />
+        }
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- Modale de consultation d'une idée -->
+<app-modale-idee
+  #consultation
+  [idees]="idees()"
+  [likesAutorises]="profil() !== null"
+  [likesEnCours]="likesEnCours()"
+  [erreurLike]="erreurLike()"
+  (likeDemande)="basculerLike($event)"
+/>
+
+<!-- Modale de suppression -->
+<app-modale-suppression
+  #suppression
+  (ideeSupprimee)="edition.quitterEditionSiSupprimee($event); retirerIdee($event)"
+/>
