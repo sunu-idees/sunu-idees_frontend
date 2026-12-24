@@ -50,12 +50,18 @@ export class IdeeList {
   // Nombre total d'idées correspondant aux filtres.
   protected readonly totalIdees = signal(0);
 
+  // false : idées actives, true : idées archivées.
+  protected readonly afficherArchivees = signal(false);
+
   // Permet de demander une nouvelle récupération des idées.
   private readonly actualisation = signal(0);
 
   // Revenir à la première page lors d'un changement de catégorie.
   protected readonly pageActuelle = linkedSignal({
-    source: this.categorieService.categorieSelectionnee,
+    source: () => ({
+  categorie: this.categorieService.categorieSelectionnee(),
+  archivee: this.afficherArchivees()
+}),
     computation: () => 1
   });
 
@@ -108,7 +114,8 @@ export class IdeeList {
 
     return this.ideeService.getIdees(
     this.pageActuelle(),
-    this.categorieService.categorieSelectionnee()
+    this.categorieService.categorieSelectionnee(),
+    this.afficherArchivees()
   ).subscribe({
       next: (donnees) => {
         this.idees.set(donnees.results);
@@ -141,6 +148,11 @@ export class IdeeList {
 
     /** Actualise le mur après la publication d'une idée. */
     protected actualiserMur(): void {
+      // Afficher les idées actives après une nouvelle publication.
+      if (this.afficherArchivees()) {
+        this.afficherArchivees.set(false);
+        return;
+      }
 
       // Revenir à la première page si nécessaire.
       if (this.pageActuelle() !== 1) {

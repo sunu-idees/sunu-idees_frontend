@@ -1,14 +1,27 @@
 <article
-  class="flex h-full min-h-56 flex-col rounded-2xl border border-slate-100 bg-white p-6 shadow-sm transition-shadow duration-200 hover:shadow-md relative"
+  class="relative flex h-full min-h-56 flex-col rounded-2xl
+         border p-6 transition-shadow duration-200"
+  [class]="idee().archivee
+    ? 'border-slate-300 bg-slate-200/50'
+    : 'border-slate-100 bg-white shadow-sm hover:shadow-md'"
 >
   <!-- Catégorie et ancienneté de la publication -->
   <div class="mb-4 flex items-center justify-between gap-3">
+    <div class="flex flex-wrap items-center gap-2">
     <span
       class="rounded-full px-2.5 py-0.5 text-[11px] leading-4 font-semibold uppercase"
       [class]="couleurCategorie()"
     >
       {{ idee().categorie.nom }}
     </span>
+      <!-- Badge réservé aux idées archivées -->
+      @if (idee().archivee) {
+        <span class="rounded-full bg-slate-200 px-3 py-1
+                    text-xs font-medium text-slate-700">
+          Archivée
+        </span>
+      }
+    </div>
 
     <time class="shrink-0 text-sm text-slate-500" [attr.datetime]="idee().created_at">
       {{ anciennete() }}
@@ -16,12 +29,24 @@
   </div>
 
   <!-- Titre de l'idée -->
-  <h3 class="mb-2 text-lg font-bold leading-tight text-slate-950 wrap-anywhere line-clamp-2">
+  <h3
+    class="mb-2 text-lg font-bold leading-tight
+          wrap-anywhere line-clamp-2"
+    [class]="idee().archivee
+      ? 'text-slate-500 line-through'
+      : 'text-slate-950'"
+  >
     {{ idee().titre }}
   </h3>
 
   <!-- Description de l'idée -->
-  <p class="grow text-base leading-6 text-slate-700 whitespace-pre-line wrap-anywhere line-clamp-3">
+  <p
+    class="grow text-base leading-6 whitespace-pre-line
+          wrap-anywhere line-clamp-3"
+    [class]="idee().archivee
+      ? 'text-slate-500 line-through'
+      : 'text-slate-700'"
+  >
     {{ idee().description }}
   </p>
 
@@ -120,7 +145,8 @@
     <svg
       xmlns="http://www.w3.org/2000/svg"
       viewBox="0 0 24 24"
-      [attr.fill]="idee().a_like || !connecte() ? 'currentColor' : 'none'"
+      [attr.fill]="!idee().archivee && (idee().a_like || !connecte())
+  ? 'currentColor' : 'none'"
       stroke="currentColor"
       stroke-width="1.7"
       stroke-linecap="round"
@@ -146,7 +172,11 @@
       [class.text-slate-400]="idee().archivee"
     >
       {{ idee().nombre_likes }}
-      <span class="sr-only">J'aime</span>
+      @if (idee().archivee) {
+        <span class="text-base font-normal">J'aime</span>
+      } @else {
+        <span class="sr-only">J'aime</span>
+      }
     </span>
     </button>
   </div>
