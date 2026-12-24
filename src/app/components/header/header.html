@@ -5,11 +5,15 @@
   >
     <!-- Identité visuelle -->
     <div>
-      <div class="flex items-center gap-2">
+      <a
+        routerLink="/"
+        aria-label="Retour à l'accueil"
+        class="flex w-fit cursor-pointer items-center gap-2 transition-opacity duration-200 hover:opacity-80"
+      >
         <img src="images/lamp.webp" alt="" class="h-11 w-11 object-contain" />
 
         <span class="text-[22px] font-bold text-black"> Sunu-idée </span>
-      </div>
+      </a>
 
       <p class="mt-1 text-[12px] font-normal leading-4 tracking-[1.2px] text-[#90a1b9] uppercase">
         Tableau blanc collaboratif anonyme
@@ -105,29 +109,8 @@
 
         <!-- Séparateur vertical -->
         <div class="h-8 w-px bg-slate-300"></div>
-
-        <!-- Initiales de l'utilisateur -->
-        <div class="flex items-center gap-3">
-          <span
-            class="flex size-10 items-center justify-center rounded-full bg-linear-to-br from-blue-500 to-indigo-700 text-sm font-semibold text-white shadow-sm"
-          >
-            {{ initiales() }}
-          </span>
-
-          <!-- Chevron du futur menu profil -->
-          <svg
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2.5"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            class="size-5 text-slate-900"
-            aria-hidden="true"
-          >
-            <path d="m6 9 6 6 6-6" />
-          </svg>
-        </div>
+        <!-- Menu du profil -->
+        <app-menu-profil [initiales]="initiales()" />
       </div>
     } @else if (!surLeMur()) {
       <a
@@ -173,14 +156,9 @@
           }
         </select>
 
-        <!-- Initiales de l'utilisateur connecté -->
-        @if (initiales()) {
-          <span
-            class="flex size-11 shrink-0 items-center justify-center rounded-full bg-linear-to-br from-blue-500 to-indigo-700 text-base font-bold text-white shadow-sm"
-          >
-            <span class="sr-only">Utilisateur connecté :</span>
-            {{ initiales() }}
-          </span>
+        <!-- Menu du profil -->
+        @if (surLeMur() && profil()) {
+          <app-menu-profil [initiales]="initiales()" />
         }
       </div>
 
