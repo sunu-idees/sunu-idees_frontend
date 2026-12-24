@@ -14,6 +14,9 @@ export class IdeeCard {
   // Indique si un utilisateur est connecté.
   readonly connecte = input(false);
 
+  // Adapte l'affichage de la carte dans l'espace personnel.
+  readonly modePersonnel = input(false);
+
   // Indique si une requête de like est en cours.
   readonly likeEnCours = input(false);
 

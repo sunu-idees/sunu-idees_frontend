@@ -1,0 +1,94 @@
+<!-- Modale de confirmation de suppression -->
+<dialog
+  #modaleSuppression
+  aria-labelledby="titre-suppression"
+  aria-describedby="description-suppression"
+  (close)="ideeASupprimer.set(null)"
+  (cancel)="suppressionEnCours() && $event.preventDefault()"
+  class="m-auto max-h-[90dvh] w-11/12 max-w-md overflow-y-auto rounded-2xl bg-white p-6 shadow-2xl backdrop:bg-black/40 backdrop:backdrop-blur-sm sm:p-8"
+>
+  <!-- Bouton de fermeture -->
+  <button
+    type="button"
+    aria-label="Fermer la fenêtre"
+    (click)="modaleSuppression.close()"
+    [disabled]="suppressionEnCours()"
+    class="absolute top-5 right-5 flex size-9 cursor-pointer items-center justify-center rounded-full bg-slate-100 text-slate-500 transition-colors hover:bg-slate-200"
+  >
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="round"
+      class="size-5"
+      aria-hidden="true"
+    >
+      <path d="M18 6 6 18M6 6l12 12" />
+    </svg>
+  </button>
+
+  <!-- Icône de suppression -->
+  <div class="mx-auto mb-5 flex size-16 items-center justify-center rounded-full bg-red-50">
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      class="size-8 text-red-600"
+      aria-hidden="true"
+    >
+      <path d="M3 6h18" />
+      <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2" />
+      <path d="M5 6l1 14a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2l1-14" />
+      <path d="M10 10v8M14 10v8" />
+    </svg>
+  </div>
+
+  <!-- Titre -->
+  <h2 id="titre-suppression" class="mb-3 text-center text-2xl font-bold text-slate-950">
+    Supprimer cette idée ?
+  </h2>
+
+  <!-- Message de confirmation -->
+  <p id="description-suppression" class="text-center leading-7 text-slate-600">
+    Êtes-vous sûre de vouloir supprimer l’idée
+    <strong class="wrap-anywhere text-slate-900"> « {{ ideeASupprimer()?.titre }} » </strong> ?
+  </p>
+
+  <p class="mt-3 text-center text-sm font-medium text-red-600">Cette action est irréversible.</p>
+
+  <!-- Message d'erreur -->
+  @if (erreurSuppression()) {
+    <p
+      role="alert"
+      class="mt-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
+    >
+      {{ erreurSuppression() }}
+    </p>
+  }
+
+  <!-- Boutons d'action -->
+  <div class="mt-7 flex gap-3 border-t border-slate-100 pt-5">
+    <button
+      type="button"
+      autofocus
+      (click)="modaleSuppression.close()"
+      [disabled]="suppressionEnCours()"
+      class="flex-1 cursor-pointer rounded-xl border border-slate-200 bg-white py-3 font-semibold text-slate-700 transition-colors hover:bg-slate-100 disabled:opacity-50"
+    >
+      Annuler
+    </button>
+
+    <button
+      type="button"
+      (click)="confirmerSuppression(modaleSuppression)"
+      [disabled]="suppressionEnCours()"
+      class="flex-1 rounded-xl bg-red-600 py-3 font-semibold text-white transition-colors enabled:cursor-pointer enabled:hover:bg-red-700 disabled:opacity-60"
+    >
+      {{ suppressionEnCours() ? 'Suppression...' : 'Supprimer' }}
+    </button>
+  </div>
+</dialog>

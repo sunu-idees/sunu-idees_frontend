@@ -1,0 +1,117 @@
+<!-- Modale de consultation d'une idée -->
+<dialog
+  #modaleIdee
+  aria-label="Détail de l'idée"
+  (close)="ideeSelectionneeId.set(null)"
+  class="m-auto max-h-[85dvh] w-11/12 max-w-lg overflow-y-auto rounded-2xl bg-white p-6 shadow-xl backdrop:bg-black/40 backdrop:backdrop-blur-sm sm:p-8"
+>
+  <!-- Bouton de fermeture -->
+  <button
+    type="button"
+    aria-label="Fermer la fenêtre"
+    (click)="modaleIdee.close()"
+    class="absolute top-5 right-5 flex size-9 cursor-pointer items-center justify-center rounded-full bg-slate-100 text-slate-500 transition-colors hover:bg-slate-200"
+  >
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      width="20"
+      height="20"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="round"
+    >
+      <path d="M18 6 6 18" />
+      <path d="M6 6l12 12" />
+    </svg>
+  </button>
+
+  @if (ideeSelectionnee(); as idee) {
+    <!-- Catégorie -->
+    <div class="mb-5 pr-10">
+      <span
+        class="inline-block rounded-full px-2.5 py-0.5 text-[11px] leading-4 font-semibold uppercase"
+        [class]="couleurCategorie()"
+      >
+        {{ idee.categorie.nom }}
+      </span>
+    </div>
+
+    <!-- Titre complet -->
+    <h2 class="mb-4 text-xl font-bold text-slate-950 wrap-anywhere">
+      {{ idee.titre }}
+    </h2>
+
+    <!-- Description complète -->
+    <p class="leading-7 text-slate-700 whitespace-pre-line wrap-anywhere">
+      {{ idee.description }}
+    </p>
+    <!-- Erreur lors de la modification du like -->
+    @if (erreurLike()) {
+      <p
+        role="alert"
+        class="mt-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
+      >
+        {{ erreurLike() }}
+      </p>
+    }
+    <!-- Pied de la modale -->
+    <div class="mt-8 flex items-center justify-between border-t border-slate-100 pt-5">
+      <!-- Gestion des likes dans la modale -->
+      <button
+        type="button"
+        (click)="likeDemande.emit(idee)"
+        [disabled]="!likesAutorises() || idee.archivee || likesEnCours().includes(idee.id)"
+        [attr.aria-pressed]="idee.a_like"
+        aria-label="J'aime cette idée"
+        [class.opacity-50]="likesEnCours().includes(idee.id)"
+        class="flex items-center gap-2 rounded-lg py-2 font-semibold transition-all duration-200 enabled:cursor-pointer enabled:hover:scale-105 enabled:active:scale-95 disabled:cursor-default focus-visible:outline-2 focus-visible:outline-blue-600"
+      >
+        <!-- Icône pouce -->
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 24 24"
+          [attr.fill]="
+            !idee.archivee && (idee.a_like || !likesAutorises()) ? 'currentColor' : 'none'
+          "
+          stroke="currentColor"
+          stroke-width="1.7"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          [class.text-blue-600]="!idee.archivee"
+          [class.text-slate-400]="idee.archivee"
+          class="size-6 transition-colors duration-200"
+          aria-hidden="true"
+        >
+          <path
+            d="M2 10h4v12H2a1 1 0 0 1-1-1V11a1 1 0 0 1 1-1Z
+          M8 10l4-5c.5-.7.8-1.5.8-2.4V2a1 1 0 0 1 1-1
+          3.2 3.2 0 0 1 3.2 3.2V5l-1 4h4.5
+          a2.5 2.5 0 0 1 2.4 3.2l-2.2 7.5
+          A3.2 3.2 0 0 1 17.6 22H8V10Z"
+          />
+        </svg>
+
+        <!-- Compteur de likes -->
+        <span
+          class="text-base font-semibold"
+          [class.text-blue-600]="idee.a_like && !idee.archivee"
+          [class.text-slate-700]="!idee.a_like && !idee.archivee"
+          [class.text-slate-400]="idee.archivee"
+          aria-live="polite"
+        >
+          {{ idee.nombre_likes }} J'aime
+        </span>
+      </button>
+
+      <button
+        type="button"
+        (click)="modaleIdee.close()"
+        class="cursor-pointer rounded-xl bg-linear-to-r from-blue-500 to-indigo-600 px-6 py-2.5 text-sm font-semibold text-white transition-opacity hover:opacity-90"
+      >
+        Fermer
+      </button>
+    </div>
+  }
+</dialog>

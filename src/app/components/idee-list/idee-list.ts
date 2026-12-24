@@ -4,21 +4,25 @@ import { Idee } from '../../models/idee.model';
 import { IdeeCard } from '../idee-card/idee-card';
 import { RouterLink } from '@angular/router';
 import { CategorieService } from '../../services/categorie';
-import { Subscription, Observable, finalize } from 'rxjs';
+import { Subscription, finalize } from 'rxjs';
 import { HttpErrorResponse } from '@angular/common/http';
-import { obtenirCouleurCategorie } from '../../utils/couleur-categorie';
+
 import { AuthService } from '../../services/auth';
 import { IdeeForm } from '../idee-form/idee-form';
-
+import { ModaleIdee } from '../modale-idee/modale-idee';
+import { GestionLikesService } from '../../services/gestion-likes';
+import { ModaleSuppression } from '../modale-suppression/modale-suppression';
+import { Pagination } from '../pagination/pagination';
 
 
 @Component({
-  imports: [IdeeCard, RouterLink, IdeeForm],
+  imports: [IdeeCard, RouterLink, IdeeForm, ModaleIdee, ModaleSuppression, Pagination],
   selector: 'app-idee-list',
   templateUrl: './idee-list.html',
 })
 export class IdeeList {
   private readonly ideeService = inject(IdeeService);
+  private readonly gestionLikes = inject(GestionLikesService);
   private readonly categorieService = inject(CategorieService);
 
   private readonly authService = inject(AuthService);
@@ -29,23 +33,8 @@ export class IdeeList {
   // Liste des idées de la page actuelle.
   protected readonly idees = signal<Idee[]>([]);
 
-  // Identifiant de l'idée actuellement consultée.
-  protected readonly ideeSelectionneeId = signal<number | null>(null);
-
   // Accéder au formulaire de création et de modification des idées.
   protected readonly formulaireIdee = viewChild(IdeeForm);
-
-  // Récupérer automatiquement la version actuelle de l'idée.
-  protected readonly ideeSelectionnee = computed(() =>
-    this.idees().find(
-      idee => idee.id === this.ideeSelectionneeId()
-    ) ?? null
-  );
-
-  // Détermine la couleur de la catégorie dans la modale.
-  protected readonly couleurCategorie = computed(() =>
-    obtenirCouleurCategorie(this.ideeSelectionnee()?.categorie.nom ?? '')
-  );
 
   // Nombre total d'idées correspondant aux filtres.
   protected readonly totalIdees = signal(0);
@@ -73,27 +62,12 @@ export class IdeeList {
     Math.ceil(this.totalIdees() / this.taillePage)
   );
 
-  // Génère les numéros de page à afficher.
-  protected readonly pages = computed(() =>
-    Array.from({ length: this.nombrePages() }, (_, index) => index + 1)
-  );
-
   // Gestion du chargement et des erreurs.
   protected readonly chargement = signal(false);
   protected readonly erreur = signal('');
 
-  // Identifiants des idées dont le like est en cours de traitement.
-  protected readonly likesEnCours = signal<number[]>([]);
-
-  // Message d'erreur lié aux likes.
-  protected readonly erreurLike = signal('');
-
-  // Idée sélectionnée pour la suppression.
-  protected readonly ideeASupprimer = signal<Idee | null>(null);
-
-  // Gestion de la suppression.
-  protected readonly suppressionEnCours = signal(false);
-  protected readonly erreurSuppression = signal('');
+  protected readonly likesEnCours = this.gestionLikes.likesEnCours;
+  protected readonly erreurLike = this.gestionLikes.erreurLike;
 
   constructor() {
       // Recharger les idées lorsque la page ou la catégorie change.
@@ -188,161 +162,15 @@ protected actualiserIdee(ideeModifiee: Idee): void {
   );
 }
 
-    /** Ajoute ou retire un like selon son état actuel. */
+  /** Délègue la gestion du like au service partagé. */
   protected basculerLike(idee: Idee): void {
-
-    // Vérifier les permissions et empêcher les doubles clics.
-    if (
-      !this.profil() ||
-      idee.archivee ||
-      this.likesEnCours().includes(idee.id)
-    ) {
-      return;
-    }
-
-    this.erreurLike.set('');
-
-    // Marquer cette idée comme étant en cours de traitement.
-    this.likesEnCours.update(ids => [...ids, idee.id]);
-
-    // Choisir la requête selon l'état actuel du like.
-    const requete: Observable<unknown> = idee.a_like
-      ? this.ideeService.retirerLike(idee.id)
-      : this.ideeService.ajouterLike(idee.id);
-
-    requete
-      .pipe(
-        finalize(() => {
-          // Réactiver le bouton après la requête.
-          this.likesEnCours.update(ids =>
-            ids.filter(id => id !== idee.id)
-          );
-        })
-      )
-      .subscribe({
-        next: () => {
-          // Actualiser uniquement l'idée concernée.
-          this.idees.update(liste =>
-            liste.map(publication => {
-              if (publication.id !== idee.id) {
-                return publication;
-              }
-
-              return {
-                ...publication,
-                a_like: !idee.a_like,
-                nombre_likes: Math.max(
-                  0,
-                  publication.nombre_likes + (idee.a_like ? -1 : 1)
-                )
-              };
-            })
-          );
-        },
-
-        error: (erreur: HttpErrorResponse) => {
-          if (erreur.status === 401) {
-            this.erreurLike.set(
-              'Votre session a expiré. Veuillez vous reconnecter.'
-            );
-          } else if (erreur.status === 400) {
-            this.erreurLike.set('Vous avez déjà liké cette idée.');
-          } else if (erreur.status === 404) {
-            this.erreurLike.set(
-              'Cette idée ou ce like n’est plus disponible.'
-            );
-          } else {
-            this.erreurLike.set(
-              'Impossible de modifier le like. Veuillez réessayer.'
-            );
-          }
-        }
-      });
+    this.gestionLikes.basculerLike(idee, this.idees);
   }
 
-    /** Affiche le contenu intégral de l'idée sélectionnée. */
-    protected ouvrirModale(idee: Idee, modale: HTMLDialogElement): void {
-    this.ideeSelectionneeId.set(idee.id);
-    this.erreurLike.set('');
-    modale.showModal();
-  }
-
-  /** Ouvre la fenêtre de confirmation de suppression. */
-  protected ouvrirSuppression(
-    idee: Idee,
-    modale: HTMLDialogElement
-  ): void {
-    if (!this.profil() || !idee.est_auteur || idee.archivee) {
-      return;
-    }
-
-    this.ideeASupprimer.set(idee);
-    this.erreurSuppression.set('');
-    modale.showModal();
-  }
-
-  /** Supprime définitivement l'idée sélectionnée. */
-protected confirmerSuppression(modale: HTMLDialogElement): void {
-  const idee = this.ideeASupprimer();
-
-  // Vérifier les permissions et empêcher les doubles clics.
-  if (
-    !idee ||
-    !this.profil() ||
-    !idee.est_auteur ||
-    idee.archivee ||
-    this.suppressionEnCours()
-  ) {
-    return;
-  }
-
-  this.suppressionEnCours.set(true);
-  this.erreurSuppression.set('');
-
-  this.ideeService.supprimerIdee(idee.id)
-    .pipe(
-      finalize(() => this.suppressionEnCours.set(false))
-    )
-    .subscribe({
-      next: () => {
-        // Fermer la modale après confirmation du backend.
-        modale.close();
-
-        // Quitter le mode modification si nécessaire.
-        this.formulaireIdee()?.quitterEditionSiSupprimee(idee.id);
-
-        // Actualiser les cartes et la pagination.
-        this.retirerIdeeDuMur(idee.id);
-      },
-
-      error: (erreur: HttpErrorResponse) => {
-        if (erreur.status === 401) {
-          this.erreurSuppression.set(
-            'Votre session a expiré. Veuillez vous reconnecter.'
-          );
-        } else if (erreur.status === 403) {
-          this.erreurSuppression.set(
-            'Vous ne pouvez pas supprimer cette idée.'
-          );
-        } else if (erreur.status === 404) {
-          this.erreurSuppression.set(
-            'Cette idée n’existe plus.'
-          );
-        } else if (erreur.status === 0) {
-          this.erreurSuppression.set(
-            'Impossible de contacter le serveur.'
-          );
-        } else {
-          this.erreurSuppression.set(
-            'Impossible de supprimer cette idée.'
-          );
-        }
-      }
-    });
-}
 
 /** Retire une idée du mur et ajuste la pagination. */
-private retirerIdeeDuMur(ideeId: number): void {
+protected retirerIdeeDuMur(ideeId: number): void {
+  this.formulaireIdee()?.quitterEditionSiSupprimee(ideeId);
   const page = this.pageActuelle();
   const pageSuivanteExiste = page < this.nombrePages();
 
