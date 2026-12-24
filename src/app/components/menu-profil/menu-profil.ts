@@ -29,6 +29,9 @@ export class MenuProfil {
   // Empêcher plusieurs demandes de déconnexion simultanées.
   protected readonly deconnexionEnCours = signal(false);
 
+  // Afficher une erreur lorsque la déconnexion échoue.
+  protected readonly erreurDeconnexion = signal('');
+
   /** Inverse l'état du menu. */
   protected basculerMenu(): void {
     this.menuOuvert.update(ouvert => !ouvert);
@@ -45,29 +48,34 @@ export class MenuProfil {
     }
   }
 
-  /** Déconnecte l'utilisateur et redirige vers la connexion. */
+  /** Déconnecte l'utilisateur après confirmation du serveur. */
 protected seDeconnecter(): void {
   if (this.deconnexionEnCours()) {
     return;
   }
 
+  this.erreurDeconnexion.set('');
   this.deconnexionEnCours.set(true);
 
   this.authService.deconnecter()
     .pipe(
       finalize(() => {
         this.deconnexionEnCours.set(false);
+      })
+    )
+    .subscribe({
+      next: () => {
+        // Fermer le menu après une déconnexion réussie.
         this.menuOuvert.set(false);
 
         this.router.navigateByUrl('/connexion', {
           replaceUrl: true
         });
-      })
-    )
-    .subscribe({
+      },
+
       error: () => {
-        console.warn(
-          'Session locale supprimée. Révocation du token non confirmée.'
+        this.erreurDeconnexion.set(
+          'Déconnexion non confirmée. Vérifiez votre connexion et réessayez.'
         );
       }
     });
