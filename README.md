@@ -1,59 +1,81 @@
-# SunuIdeesAngular
+# Sunu-Idées — Frontend Angular
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.3.1.
+Sunu-Idées est une boîte à idées collaborative pour la communauté étudiante. Le mur public permet de lire les propositions et de les filtrer par catégorie. Les membres peuvent publier une idée, soutenir celles qui leur plaisent et retrouver leurs contributions dans **Mes idées**.
 
-## Development server
+[API Django](https://github.com/sunu-idees/sunu-idees_backend) · [Installation locale](#installation-locale) · [Architecture](#architecture) · [Vérifications](#vérifications)
 
-To start a local development server, run:
+## Parcours utilisateur
 
-```bash
-ng serve
+| Écran | Route | Actions |
+| --- | --- | --- |
+| Mur public | `/` | Parcourir quatre idées par page, filtrer par catégorie et ouvrir une fiche complète. |
+| Inscription | `/inscription` | Créer un compte et vérifier la confirmation du mot de passe. |
+| Connexion | `/connexion` | Se connecter avec son adresse e-mail et son mot de passe. |
+| Mur connecté | `/` | Publier, ajouter ou retirer un « J’aime », modifier ses idées actives et consulter les archives. |
+| Mes idées | `/mes-idees` | Retrouver ses publications avec les compteurs Toutes, Actives et Archivées. |
+
+Le mur adapte son contenu au profil connecté. Sur ce mur, le bouton **Modifier** préremplit le formulaire de publication. L’annulation restaure le brouillon en cours. La suppression demande une confirmation.
+
+Seul l’auteur peut modifier ou supprimer une idée active. Il peut aussi soutenir sa propre publication. Les archives restent en lecture seule. L’administration Django gère l’archivage et la restauration.
+
+## Installation locale
+
+L’environnement de développement utilise Node.js 24.20.0 et npm 11.4.1. Les versions des dépendances sont enregistrées dans [package-lock.json](package-lock.json).
+
+1. Suivre les [instructions du backend](https://github.com/sunu-idees/sunu-idees_backend#installation-locale) pour configurer PostgreSQL et lancer Django.
+2. Vérifier que [la liste des catégories](http://127.0.0.1:8000/api/categories/) répond. Si elle est vide, créer les catégories dans l’administration Django.
+3. Dans un deuxième terminal, exécuter les commandes suivantes pour une première installation.
+
+```powershell
+git clone https://github.com/sunu-idees/sunu-idees_frontend.git
+Set-Location sunu-idees_frontend
+npm ci
+npm start
 ```
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+Ouvrir [Sunu-Idées sur le port 4200](http://127.0.0.1:4200/). Pour les démarrages suivants, exécuter `npm start` depuis la racine du frontend. La commande lance `ng serve` avec l’hôte défini dans [angular.json](angular.json).
 
-## Code scaffolding
+**Connexion locale.** Utiliser `127.0.0.1` pour les deux serveurs. L’API de développement répond sur `http://127.0.0.1:8000/api` et Django autorise l’origine `http://127.0.0.1:4200` pour les requêtes protégées par CSRF.
 
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+## Architecture
 
-```bash
-ng generate component component-name
+Le projet utilise Angular 22, TypeScript, RxJS et Tailwind CSS 4. Les composants standalone partagent les cartes, la pagination et les fenêtres de consultation et de suppression.
+
+| Point d’entrée | Responsabilité |
+| --- | --- |
+| [app.routes.ts](src/app/app.routes.ts) | Définir les routes et les conditions d’accès. |
+| [app.config.ts](src/app/app.config.ts) | Enregistrer l’intercepteur HTTP et restaurer la session au démarrage. |
+| [Modèles](src/app/models) | Décrire les données reçues et envoyées à l’API. |
+| [Services](src/app/services) | Envoyer les requêtes avec HttpClient et partager l’état entre composants. |
+| [Composants](src/app/components) | Afficher le mur, les formulaires, le menu du profil et les cartes. |
+| [Pages](src/app/pages) | Regrouper les écrans d’inscription, de connexion et de gestion des idées personnelles. |
+
+### Du filtre à la carte
+
+Quand un membre choisit une catégorie, [CategorieService](src/app/services/categorie.ts) met à jour le signal de sélection. [IdeeList](src/app/components/idee-list/idee-list.ts) revient à la première page et appelle [IdeeService](src/app/services/idee.ts). L’API renvoie le nombre total dans `count` et les cartes de la page dans `results`. La carte et sa fiche de consultation partagent le même compteur de likes.
+
+### Session et confidentialité
+
+[AuthService](src/app/services/auth.ts) conserve le jeton d’accès en mémoire. Django dépose le jeton de renouvellement dans le cookie HttpOnly `sunu_refresh`. Angular demande un jeton CSRF avant la connexion, le renouvellement et la déconnexion. [L’intercepteur](src/app/interceptors/auth-interceptor.ts) ajoute le jeton d’accès aux routes concernées et mutualise les demandes de renouvellement simultanées dans un même onglet.
+
+Le nom de l’auteur reste masqué sur le mur. Le serveur conserve le lien avec son compte pour vérifier ses droits. Le titre et la description restent publics. Avec la classification automatique, le backend peut transmettre ces textes à OpenRouter. Le choix manuel d’une catégorie évite cet envoi.
+
+## Vérifications
+
+- **Visiteur** — Ouvrir le mur sans compte et vérifier que l’accès direct à `/mes-idees` conduit à la connexion.
+- **Membre** — Actualiser la page Mes idées après connexion et vérifier que le profil et les publications sont restaurés.
+- **Interactions** — Ajouter un « J’aime » depuis une fiche et vérifier que la carte affiche le même compteur.
+- **Pagination** — Modifier la catégorie de la dernière idée d’une page filtrée et vérifier le retour à la page précédente si nécessaire.
+- **Déconnexion** — Vérifier qu’une panne réseau affiche une possibilité de réessayer. Après une déconnexion confirmée, actualiser la page et vérifier que la session reste fermée.
+
+## Compilation de production
+
+```powershell
+npm run build
 ```
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+La compilation écrit les fichiers dans `dist/sunu-idees-angular/`. La [configuration de production](src/environments/environment.ts) utilise l’adresse relative `/api`. L’hébergement doit transmettre les requêtes `/api/` à Django et servir `index.html` pour les routes Angular ouvertes directement, notamment `/mes-idees`. Les secrets et les clés OpenRouter restent sur le serveur.
 
-```bash
-ng generate --help
-```
+## Développeuse
 
-## Building
-
-To build the project run:
-
-```bash
-ng build
-```
-
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
-
-## Running unit tests
-
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
-
-```bash
-ng test
-```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+**Dado Watt** 
