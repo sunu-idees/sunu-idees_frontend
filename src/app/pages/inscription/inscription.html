@@ -21,19 +21,13 @@
       <h1 id="titre-inscription" class="text-3xl font-bold text-blue-600 sm:text-4xl">
         Inscription
       </h1>
-      @if (succes()) {
-        <p role="status" class="mt-2 text-base font-semibold leading-7 text-green-600">
-          {{ succes() }}
-        </p>
-      } @else {
-        <p class="mt-2 text-lg text-slate-600">Créer un compte sur Sunu-idée.</p>
-      }
+      <p class="mt-2 text-lg text-slate-600">Créer un compte sur Sunu-idée.</p>
 
       <!-- Chaque formControlName reprend le nom du champ déclaré dans le FormGroup. -->
       <form
         [formGroup]="inscriptionForm"
         #form="ngForm"
-        (ngSubmit)="soumettre(form)"
+        (ngSubmit)="soumettre()"
         class="mt-6 space-y-5"
         novalidate
       >

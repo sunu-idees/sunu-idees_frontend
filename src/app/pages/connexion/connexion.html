@@ -25,7 +25,13 @@
       <!-- Titre -->
       <h1 id="titre-connexion" class="text-3xl font-bold text-blue-600 sm:text-4xl">Connexion</h1>
 
-      <p class="mt-2 text-lg text-slate-600 sm:text-xl">Bon retour !</p>
+      @if (inscriptionReussie && !erreur()) {
+        <p role="status" class="mt-2 text-base font-semibold leading-7 text-green-700">
+          Votre compte a été créé. Vous pouvez maintenant vous connecter.
+        </p>
+      } @else {
+        <p class="mt-2 text-lg text-slate-600 sm:text-xl">Bon retour !</p>
+      }
 
       <!-- Formulaire réactif -->
       <form
