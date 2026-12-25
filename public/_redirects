@@ -1,0 +1,13 @@
+# Authentification
+/api/auth/:action   https://joj-news.alwaysdata.net/sunu-idees/api/auth/:action/   200!
+
+# Gestion des idées et des likes
+/api/idees/:id/like https://joj-news.alwaysdata.net/sunu-idees/api/idees/:id/like/ 200!
+/api/idees/:id      https://joj-news.alwaysdata.net/sunu-idees/api/idees/:id/      200!
+
+# Autres endpoints de l'API
+/api/:ressource     https://joj-news.alwaysdata.net/sunu-idees/api/:ressource/     200!
+/api/*              https://joj-news.alwaysdata.net/sunu-idees/api/:splat          200!
+
+# Gestion des routes Angular
+/*                  /index.html                                                    200

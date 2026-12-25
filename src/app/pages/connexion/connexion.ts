@@ -20,6 +20,10 @@ export class Connexion {
 
   private readonly router = inject(Router);
 
+  // Vérifier si l'utilisateur arrive après une inscription réussie.
+  protected readonly inscriptionReussie =
+    this.router.currentNavigation()?.extras.info === 'inscription-reussie';
+
   // Gestion de l'état de la requête de connexion.
   protected readonly chargement = signal(false);
   protected readonly erreur = signal('');

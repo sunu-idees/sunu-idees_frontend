@@ -1,12 +1,12 @@
-import { Component, signal, inject } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { Component, DestroyRef, signal, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Router, RouterLink } from '@angular/router';
 import {
   ReactiveFormsModule,
   FormGroup,
   FormControl,
   Validators,
   ValidatorFn,
-  FormGroupDirective
 } from '@angular/forms';
 import { AuthService } from '../../services/auth';
 import { HttpErrorResponse } from '@angular/common/http';
@@ -33,11 +33,12 @@ const verifierMotsDePasse: ValidatorFn = (groupe) => {
 })
 export class Inscription {
   private readonly authService = inject(AuthService);
+  private readonly router = inject(Router);
+  private readonly destroyRef = inject(DestroyRef);
 
   // Gestion de l'état de la requête d'inscription.
   protected readonly chargement = signal(false);
   protected readonly erreur = signal('');
-  protected readonly succes = signal('');
 
   // Gestion de la visibilité des mots de passe.
   protected readonly motDePasseVisible = signal(false);
@@ -75,13 +76,12 @@ export class Inscription {
   });
 
   /** Valide le formulaire et envoie les données au backend. */
-  protected soumettre(formulaire: FormGroupDirective): void {
+  protected soumettre(): void {
 
     // Empêcher une double soumission.
     if (this.chargement()) return;
 
     this.erreur.set('');
-    this.succes.set('');
 
     // Vérifier la validité de tous les champs.
     if (this.inscriptionForm.invalid) {
@@ -95,17 +95,18 @@ export class Inscription {
     const donnees = this.inscriptionForm.getRawValue();
 
     this.authService.inscrire(donnees)
-      .pipe(finalize(() => this.chargement.set(false)))
-      .subscribe({
-        next: () => {
-          this.succes.set('Votre compte a été créé avec succès.');
-          formulaire.resetForm();
-
-          // Masquer automatiquement le message après 4 secondes.
-          setTimeout(() => {
-            this.succes.set('');
-          }, 4000);
-        },
+  .pipe(
+    takeUntilDestroyed(this.destroyRef),
+    finalize(() => this.chargement.set(false))
+  )
+  .subscribe({
+    next: () => {
+      // Rediriger vers la connexion après une inscription réussie.
+      void this.router.navigateByUrl('/connexion', {
+        replaceUrl: true,
+        info: 'inscription-reussie'
+      });
+    },
 
         error: (erreur: HttpErrorResponse) => {
           if (erreur.status === 400) {
