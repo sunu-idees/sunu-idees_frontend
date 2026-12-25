@@ -1,0 +1,8 @@
+# Configuration du build Angular
+[build]
+  command = "npm run build"
+  publish = "dist/sunu-idees-angular/browser"
+
+# Version de Node.js utilisée pour le build
+[build.environment]
+  NODE_VERSION = "24"
