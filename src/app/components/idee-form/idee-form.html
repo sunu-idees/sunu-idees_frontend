@@ -13,16 +13,6 @@
     }}
   </p>
 
-  <!-- Confirmation de publication -->
-  @if (succes()) {
-    <p
-      role="status"
-      class="mt-3 rounded-lg border border-green-200 bg-green-50 px-3 py-2 text-sm text-green-700"
-    >
-      {{ succes() }}
-    </p>
-  }
-
   <!-- Erreur de publication -->
   @if (erreur()) {
     <p

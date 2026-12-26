@@ -28,7 +28,6 @@ export class IdeeForm {
   // Gestion de l'état de la publication.
   protected readonly chargement = signal(false);
   protected readonly erreur = signal('');
-  protected readonly succes = signal('');
 
   // Idée actuellement en cours de modification.
   protected readonly ideeEnEdition = signal<Idee | null>(null);
@@ -89,7 +88,6 @@ preparerModification(idee: Idee): void {
 
   this.ideeEnEdition.set(idee);
   this.erreur.set('');
-  this.succes.set('');
 
   this.ideeForm.reset();
 
@@ -109,7 +107,6 @@ preparerModification(idee: Idee): void {
   protected annulerModification(form: FormGroupDirective): void {
     this.ideeEnEdition.set(null);
     this.erreur.set('');
-    this.succes.set('');
     form.resetForm(this.brouillon);
   }
 
@@ -129,7 +126,6 @@ preparerModification(idee: Idee): void {
     }
     // Réinitialiser les messages précédents.
     this.erreur.set('');
-    this.succes.set('');
 
     // Vérifier la validité du formulaire.
     if (this.ideeForm.invalid) {
@@ -199,7 +195,6 @@ const requete = originale
   }
 
   // Cas d'une création.
-  this.succes.set('Votre idée a été publiée avec succès.');
   form.resetForm();
   this.ideeCreee.emit();
 },
