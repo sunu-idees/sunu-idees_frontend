@@ -4,12 +4,21 @@ Sunu-Idées est une boîte à idées collaborative pour la communauté étudiant
 
 [API Django](https://github.com/sunu-idees/sunu-idees_backend) · [Installation locale](#installation-locale) · [Architecture](#architecture) · [Vérifications](#vérifications)
 
+## Application en ligne
+
+Sunu-Idées est déployée et accessible en ligne.
+
+- [Accéder à l'application](https://sunu-idees-1l5k.netlify.app/)
+- [Consulter la documentation Swagger](https://joj-news.alwaysdata.net/sunu-idees/api/docs/)
+
+Le mur des idées est accessible sans authentification. La création d'un compte permet de publier, modifier et soutenir des idées.
+
 ## Parcours utilisateur
 
 | Écran | Route | Actions |
 | --- | --- | --- |
 | Mur public | `/` | Parcourir quatre idées par page, filtrer par catégorie et ouvrir une fiche complète. |
-| Inscription | `/inscription` | Créer un compte et vérifier la confirmation du mot de passe. |
+| Inscription | `/inscription` | Créer un compte et être automatiquement redirigé vers la page de connexion après une inscription réussie. |
 | Connexion | `/connexion` | Se connecter avec son adresse e-mail et son mot de passe. |
 | Mur connecté | `/` | Publier, ajouter ou retirer un « J’aime », modifier ses idées actives et consulter les archives. |
 | Mes idées | `/mes-idees` | Retrouver ses publications avec les compteurs Toutes, Actives et Archivées. |
@@ -74,7 +83,28 @@ Le nom de l’auteur reste masqué sur le mur. Le serveur conserve le lien avec 
 npm run build
 ```
 
-La compilation écrit les fichiers dans `dist/sunu-idees-angular/`. La [configuration de production](src/environments/environment.ts) utilise l’adresse relative `/api`. L’hébergement doit transmettre les requêtes `/api/` à Django et servir `index.html` pour les routes Angular ouvertes directement, notamment `/mes-idees`. Les secrets et les clés OpenRouter restent sur le serveur.
+La compilation génère les fichiers destinés au déploiement dans `dist/sunu-idees-angular/browser/`.
+
+## Déploiement
+
+| Composant | Technologie | Hébergement |
+| --- | --- | --- |
+| Frontend | Angular 22 et Tailwind CSS | Netlify |
+| Backend | Django REST Framework | alwaysdata |
+| Base de données | PostgreSQL | alwaysdata |
+| Classification automatique | Intelligence artificielle | OpenRouter |
+
+### Communication avec le backend
+
+Le frontend utilise une URL relative `/api` pour communiquer avec le backend Django.
+
+Netlify assure le rôle de reverse proxy grâce aux règles définies dans le fichier [public/_redirects](public/_redirects).
+
+Cette configuration permet de préserver le fonctionnement des cookies HttpOnly et de la protection CSRF.
+
+Le fichier [netlify.toml](netlify.toml) définit la commande de compilation, le répertoire de publication et la version de Node.js.
+
+Les clés API et les informations sensibles restent exclusivement côté serveur.
 
 ## Développeuse
 
